@@ -1,0 +1,23 @@
+<svg width="820" height="240" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 240" preserveAspectRatio="xMidYMid meet">
+<defs>
+ <linearGradient id="mist"><stop stop-color="#eef0e3" offset=".15"/><stop stop-color="#eef0e3" stop-opacity=".9" offset=".38"/><stop stop-color="#eef0e3" stop-opacity="0" offset=".74"/></linearGradient>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#eef0e3"/><stop stop-color="#f5e7ca" offset=".72"/><stop stop-color="#e5e8d7" offset="1"/></linearGradient>
+ <filter id="paper"><feTurbulence type="fractalNoise" baseFrequency=".57" numOctaves="3" stitchTiles="stitch"/></filter>
+ <filter id="edge"><feTurbulence type="fractalNoise" baseFrequency=".055 .18" numOctaves="4" result="grain"/><feDisplacementMap in="SourceGraphic" in2="grain" scale="8" xChannelSelector="R" yChannelSelector="G"/></filter>
+ <path id="tree" d="M0 1v-68l-1 16-3 9 1 1-3 9 3-1-6 12 4-2-7 11 4-1-7 11 11-3v6h5v-7l12 4-6-11 4 1-8-13 5 2-6-12 3 1-3-9 2 1-3-9z"/>
+</defs>
+<path fill="url(#sky)" d="M0 0h820v240H0z"/>
+<circle cx="678" cy="82" r="42" fill="#e2a371"/>
+<g filter="url(#edge)">
+<path fill="#c5c9af" d="M200 190Q400 166 510 134T620 117L658 126Q695 134 737 110T850 90V250H200Z"/>
+<path fill="#a4b69f" d="M240 190Q380 172 490 140T597 138T749 158L850 132V250H240Z"/>
+<path fill="#879d89" d="M340 201Q512 191 640 155T840 103V255H340Z"/>
+<path fill="#6c8c7e" d="M100 241Q312 215 410 185T622 174T860 196V260H100Z"/>
+<path fill="#426e60" d="M260 255Q450 219 568 209T799 157L860 150V264H260Z"/>
+<path fill="#295448" d="M470 260Q610 213 709 204T835 176V264H470Z"/>
+</g>
+<g fill="#315b4e"><use href="#tree" transform="translate(785 209) scale(1.5)"/><use href="#tree" transform="translate(756 208) scale(.89)"/><use href="#tree" transform="translate(809 199) scale(1.07)"/><use href="#tree" transform="translate(734 222) scale(.65)"/></g>
+<g fill="none" stroke="#385d53" stroke-width="1.5" stroke-linecap="round"><path d="M551 72q7 0 11 5 3-8 12-9m9-15q6 0 8 4 2-6 8-7m-67 5q4-1 7 3 2-5 7-5"/></g>
+<rect width="820" height="240" filter="url(#paper)" opacity=".19"/>
+<path fill="url(#mist)" d="M0 0h820v240H0z"/>
+</svg>

@@ -1,0 +1,282 @@
+import os
+from playwright.sync_api import sync_playwright
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from threading import Thread
+
+
+class QuietHandler(SimpleHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+
+root = Path(__file__).resolve().parents[1]
+server = ThreadingHTTPServer(
+    ("127.0.0.1", 0), partial(QuietHandler, directory=str(root))
+)
+Thread(target=server.serve_forever, daemon=True).start()
+base = f"http://127.0.0.1:{server.server_port}/"
+
+
+with sync_playwright() as pw:
+    b = pw.chromium.launch(executable_path=os.getenv("CHROMIUM"))
+    p = b.new_page(viewport=dict(width=320, height=700), is_mobile=True, has_touch=True)
+    p.set_default_timeout(6000)
+    errors = []
+    p.on("pageerror", lambda e: errors.append(str(e)))
+    p.on("dialog", lambda d: d.accept())
+    p.goto(base)
+    p.evaluate("localStorage.clear()")
+
+    def state():
+        return p.evaluate("s.page")
+
+    def tap(sel):
+        p.locator(sel).first.click()
+
+    def text(t):
+        p.get_by_text(t, exact=True).first.click()
+
+    def path(*choices):
+        for i in choices:
+            if type(i) == int:
+                p.locator(".answers button").nth(i).click()
+            else:
+                assert state() == i, (state(), i, p.locator("#app").inner_text())
+
+    def fill(val):
+        p.fill("#entry", val)
+
+    def launch(page):
+        p.goto(base + "?practice=" + page)
+
+    def expect(val):
+        assert p.input_value("#entry") == val
+
+    test = "I want to meet my goal | 123 <script>bad()</script>"
+    launch("quick")
+    path("quick", 0, "allow", 4, "finish", 0, "home")
+    text("Guided release")
+    fill(test)
+    tap('[data-language="zh-CN"]')
+    expect(test)
+    tap('[data-language="en"]')
+    expect(test)
+    assert "personal" not in p.evaluate("JSON.stringify(localStorage)")
+    text("Save focus on this device")
+    path(
+        0,
+        "notice",
+        2,
+        "picker",
+        4,
+        "unknown",
+        0,
+        "could",
+        0,
+        "would",
+        0,
+        "when",
+        0,
+        "check",
+    )
+    path(0, "finish")
+    fill("Tired, but a little better.")
+    text("Save note on this device")
+    path(0, "home")
+    tap("#saved")
+    assert p.locator(".note").count() == 2
+    tap('button.note, .note button[data-tap]:not(:text("Delete"))')
+    expect(test)
+    tap("#saved")
+    text("Delete")
+    text("Delete")
+    assert p.locator(".note").count() == 0
+    launch("goal")
+    fill(test)
+    path(0, "behind")
+    fill("freedom")
+    path(0, "imagine", 0, "object")
+    fill("Too late")
+    path(
+        1,
+        "picker",
+        0,
+        "wanting",
+        0,
+        "having",
+        0,
+        "loosen",
+        0,
+        "have",
+        2,
+        "objectAgain",
+        1,
+        "goalPair",
+    )
+    for i in range(4):
+        assert p.evaluate("s.n") == i
+        fill("No " + str(i))
+        path(0, "notice", 0, "allow", 0, "could", 0, "would", 0, "when", 0)
+    path(
+        "either",
+        1,
+        "notice",
+        2,
+        "picker",
+        0,
+        "wanting",
+        0,
+        "having",
+        1,
+        "same",
+        0,
+        "loosen",
+        0,
+        "have",
+        2,
+        "either",
+        0,
+        "without",
+        0,
+        "action",
+        0,
+        "finish",
+    )
+    print("Goal, wants, saved entries and language OK")
+    launch("topics")
+    fill("approval")
+    path(0, "sides", 2, "pair")
+    fill("more praise")
+    text("I need help")
+    text("Return to my practice")
+    p.wait_for_selector("#entry")
+    expect("more praise")
+    path(0, "notice", 4, "blank", 1, "pair", 1, 1, 1, "pairDone")
+    launch("self-approval")
+    path(
+        0,
+        1,
+        "blocks",
+        2,
+        "block",
+        0,
+        "esteem",
+        2,
+        "blocks",
+        3,
+        "block",
+        0,
+        "esteem",
+        0,
+        "check",
+    )
+    launch("wants")
+    path(
+        0,
+        "freedom",
+        0,
+        "decide",
+        1,
+        "resist",
+        0,
+        "picker",
+        3,
+        "several",
+        1,
+        "wanting",
+        0,
+        "having",
+        0,
+        "loosen",
+        2,
+        "effort",
+        0,
+        "check",
+    )
+    launch("cap")
+    path(1, "state", 0, "fromCap", 1, "could", 0, 0, 0, "check")
+    launch("explore")
+    p.locator("summary").first.click()
+    text("Uncertainty")
+    fill("Question")
+    path(0, "notice")
+    text("Back")
+    p.wait_for_selector("#entry")
+    expect("Question")
+    text("Back")
+    p.wait_for_selector("details[open]")
+    text("Uncertainty")
+    print("Topic flows, self-approval, CAP, back OK")
+    launch("learn")
+    for lang in ["en", "zh-CN"]:
+        tap('[data-language="' + lang + '"]')
+        print(
+            lang,
+            p.evaluate("""()=>{
+  let count=0
+  function check(){
+    if(document.documentElement.scrollWidth>innerWidth||app.innerText.includes("undefined")||app.innerText.includes('|'))throw Error(s.page+' '+app.innerText)
+    count++
+  }
+  for(let i=0;i<lessons.length;i++){
+   s={page:'lesson',i};render();check()
+   app.querySelector('.sheet button').click();check();if(s.page==='lesson')throw Error('Broken lesson '+i)
+  }
+  for(let i=0;i<topics.length;i++){
+   s={page:'focusTopic',i};render();check();app.querySelector('.answers button').click();check()
+  }
+  for(let i=0;i<tracks.length;i++){
+   s={page:'audio',track:i};render();check()
+  }
+  for (const page of ['home','learn','explore','saved','six','help','quick','stuck','first','cap','chart','guide','wants','feelings','topic','goal','self','love','triple','listen']){
+   s={page};render();check()
+  }
+  return count
+ }"""),
+        )
+    launch("listen")
+    p.locator(".row").first.click()
+    if p.locator("#voice").count():
+        p.uncheck("#voice")
+    p.check("#wind")
+    tap(".primary")
+    p.wait_for_timeout(600)
+    assert p.evaluate("playTimer!==null")
+    tap(".primary")
+    assert p.evaluate("playTimer===null && elapsed>0 && ambience===null")
+    tap(".primary")
+    p.evaluate("elapsed=120")
+    p.wait_for_timeout(450)
+    path("finish")
+    launch("listen")
+    print(
+        "Speech simulation",
+        p.evaluate("""async ()=>{
+ let spoken=[]
+ Object.defineProperty(window,'speechSynthesis',{value:{speak:u=>spoken.push(u.text),getVoices:()=>[],cancel(){}}})
+ Object.defineProperty(window,'SpeechSynthesisUtterance',{value:class{constructor(text){this.text=text}}})
+ let tick
+ window.setInterval=fn=>{tick=fn;return 1}
+ let count=0
+ for(const lang of ['en','zh-CN']){
+  setLanguage(lang)
+  for(let i=0;i<tracks.length;i++){
+   spoken=[]
+   const [,min,cues]=tracks[i]
+   start('audio',{track:i});toggleAudio()
+   for(let j=1;j<cues.length;j++){elapsed=(j+.1)*min*60/cues.length;tick()}
+   if(JSON.stringify(spoken)!==JSON.stringify(cues.map(t)))throw Error('Cue mismatch')
+   count+=spoken.length
+   elapsed=min*60;tick()
+   if(s.page!=='finish'||playTimer)throw Error('Timer did not stop')
+  }
+ }
+ return count
+ }"""),
+    )
+    assert not errors, errors
+    print("Audio controls, timer + all simulated speech sequences OK")
+    b.close()
+server.shutdown()
