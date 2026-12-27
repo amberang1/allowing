@@ -432,7 +432,7 @@ function workbookView(state) {
     last ? 'bookEnd' : 'worksheet',
     step(i + 1),
   ];
-  const release = ['Find and release the want|觉察并释放渴求', 'picker', { next: 'bookReturn' }];
+  const release = ['Find what I want', 'picker', { next: 'bookReturn' }];
   const side = ['worry', 'analysing', 'doing'].includes(id)
     ? i < 4
       ? ' · Attachment| · 执着'
@@ -456,7 +456,11 @@ function workbookView(state) {
     title: book.prompts[i][0],
     body: book.prompts[i][1],
     field: 'reaction',
-    options: [release, onward, ['Stay with the feeling|从感受开始', 'allow', { next: 'bookReturn' }]],
+    options: [
+      release,
+      onward,
+      ['Stay with the feeling', 'release', { route: 'feeling', next: 'bookReturn' }],
+    ],
   };
 }
 

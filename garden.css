@@ -693,3 +693,283 @@ progress {
     font-size: 13px;
   }
 }
+
+#top nav {
+  margin: 0 0 0 auto;
+}
+.landing {
+  max-width: 700px;
+  margin: auto;
+}
+.landing .banner {
+  background:
+    linear-gradient(90deg, #eef0e3 0%, #eef0e3db 31%, transparent 74%),
+    url('./hills.svg') right bottom / auto 100% no-repeat,
+    #eef0e3;
+  padding: 37px 34px 43px;
+  margin-bottom: 5px;
+}
+.landing h1 {
+  font-size: clamp(29px, 5.3vw, 44px);
+  max-width: 75%;
+  text-wrap: balance;
+}
+.landing .banner p {
+  font-size: 16px;
+  max-width: 58%;
+  margin: 9px 0 22px;
+}
+.begin {
+  display: inline-flex;
+  flex-direction: row-reverse;
+  align-items: center;
+  gap: 20px;
+  padding: 14px 25px;
+  font-weight: 550;
+}
+.listenMain {
+  margin: 6px auto;
+  display: flex;
+  gap: 10px;
+  font-size: 15px;
+}
+.situations h2 {
+  font-size: 25px;
+  padding: 22px 0 13px;
+  border-bottom: 1px solid var(--edge);
+}
+.shortcut {
+  width: 100%;
+  border: 0;
+  border-bottom: 1px solid var(--edge);
+  padding: 14px 6px;
+  border-radius: 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  text-align: left;
+  font-size: 16px;
+}
+.shortcut:after {
+  content: '';
+  margin: 0 6px 0 auto;
+  transform: rotate(45deg);
+  height: 7px;
+  width: 7px;
+  border-top: 1.5px solid currentColor;
+  border-right: 1.5px solid currentColor;
+}
+.shortcut svg {
+  color: #5a7868;
+}
+.moreLink {
+  padding-inline: 5px;
+  margin: 5px 0;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.suggestion {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  border-radius: 18px;
+  background: #e9eddf;
+  padding: 17px 20px;
+  max-width: 700px;
+  margin: 18px auto;
+}
+.suggestion small {
+  display: block;
+  margin-top: 3px;
+}
+.suggestion b {
+  font:
+    21px Georgia,
+    serif;
+}
+.suggestion .cluster {
+  margin-left: auto;
+  gap: 4px;
+}
+.suggestion button {
+  background: #fffdf7a8;
+  border-radius: 20px;
+  padding-inline: 15px;
+}
+.session .answers button {
+  border-radius: 22px;
+}
+.session #repeatHint {
+  min-height: 3.1em;
+}
+.session > .plain {
+  margin: 6px auto;
+}
+.session .saveFocus {
+  display: flex;
+  font-size: 13px;
+}
+.tools {
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-top: 6px;
+}
+.tools summary {
+  font-size: 14px;
+  padding: 6px 9px;
+}
+.tools details {
+  border: 0;
+  max-width: 65%;
+  text-align: right;
+}
+.tools details[open] {
+  text-align: left;
+  padding: 0 8px 10px;
+}
+.tools details p {
+  font-size: 14px;
+  margin: 10px 0;
+}
+.tools .credit {
+  margin: 0 0 6px;
+}
+dialog {
+  max-width: min(92vw, 490px);
+  max-height: 90dvh;
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--edge);
+  border-radius: 22px;
+  padding: 25px;
+}
+dialog::backdrop {
+  background: #182d2880;
+}
+dialog h2 {
+  font-size: 28px;
+  margin-bottom: 8px;
+}
+dialog form {
+  margin-top: 18px;
+}
+dialog button {
+  width: 100%;
+}
+dialog summary {
+  padding-block: 12px;
+  font-size: 16px;
+}
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+.note .openNote {
+  justify-content: space-between;
+  gap: 14px;
+  display: flex;
+  width: 100%;
+  padding-inline: 0;
+}
+#status:empty {
+  margin: 0;
+}
+.session .answers + details {
+  margin-top: 14px;
+}
+.session details .plain {
+  justify-content: center;
+}
+.sheet select,
+.session select {
+  margin-bottom: 12px;
+}
+@media (max-width: 690px) {
+  #top {
+    padding: 9px 16px 0;
+    gap: 0;
+  }
+  #top nav {
+    justify-content: space-between;
+  }
+  #top .nav-link {
+    font-size: 15px;
+  }
+  .landing .banner {
+    padding: 24px 20px 32px;
+    background-size:
+      auto,
+      auto 77%,
+      auto;
+    background-image:
+      linear-gradient(180deg, #eef0e3 23%, #eef0e300 57%),
+      linear-gradient(90deg, #eef0e3 0%, #eef0e366 45%, transparent 85%), url('./hills.svg');
+    background-size:
+      100% 100%,
+      100% 100%,
+      auto 77%;
+    background-position: right bottom;
+  }
+  .landing h1 {
+    max-width: 100%;
+    font-size: clamp(24px, 7.4vw, 35px);
+  }
+  .landing .banner p {
+    max-width: 68%;
+    font-size: 14px;
+    line-height: 1.42;
+    margin: 7px 0 20px;
+  }
+  .begin {
+    font-size: 15px;
+    padding: 13px 20px;
+    gap: 10px;
+  }
+  .situations h2 {
+    padding-top: 12px;
+    font-size: 23px;
+  }
+  .shortcut {
+    padding-block: 12px;
+    font-size: 15px;
+  }
+  .suggestion {
+    padding: 14px;
+    gap: 9px;
+    margin-top: 10px;
+  }
+  .suggestion b {
+    font-size: 19px;
+  }
+  .suggestion small {
+    font-size: 12px;
+    line-height: 1.3;
+  }
+  .suggestion button {
+    font-size: 13px;
+    padding-inline: 9px;
+  }
+  .suggestion .cluster {
+    flex-wrap: nowrap;
+  }
+  .tools summary {
+    font-size: 13px;
+  }
+  .session h2 {
+    font-size: 26px;
+  }
+}
+@media (max-width: 390px) {
+  .suggestion > svg {
+    display: none;
+  }
+  .suggestion {
+    padding: 12px;
+  }
+  .suggestion button {
+    padding-inline: 7px;
+  }
+}
+
+.session textarea:placeholder-shown + .saveFocus {
+  display: none;
+}

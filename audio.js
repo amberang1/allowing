@@ -167,18 +167,25 @@ const tracks = [
   ],
 ];
 function audioList() {
+  const main = [
+    [0, 'Quick release'],
+    [1, 'Let go of overthinking'],
+    [3, 'Release from CAP'],
+    [4, 'Evening self-approval'],
+  ];
+  const show = ([track, name]) =>
+    row(['audio', name || tracks[track][0], tracks[track][1] + ' min'], 'listen', () =>
+      start('audio', { track }),
+    );
   return (
-    intro(
-      'Listen|语音引导',
-      'Allowing wrote these guides based on the Release Technique. Listen with a device voice or read in silence.|这些引导由 Allowing 根据释放技巧改编。可用设备语音聆听，或静静跟随文字。',
-    ) +
+    intro('Guided audio', 'Listen with your device voice or follow the words in silence.') +
     '<div class="rows">' +
-    tracks
-      .map(([title, min], track) =>
-        row(['audio', title, min + ' min|' + min + ' 分钟'], 'listen', () => start('audio', { track })),
-      )
-      .join('') +
-    '</div>'
+    main.map(show).join('') +
+    '</div>' +
+    group(
+      'More guided practices',
+      [[6], [7], [2], [5, 'A goal and the feeling behind it']].map(show).join(''),
+    )
   );
 }
 let playTimer,
@@ -212,12 +219,6 @@ function audioView() {
     min +
     t(' min| 分钟') +
     '</span>' +
-    credit(
-      'guide',
-      [null, ['T', '19'], null, null, ['T', '6, 19'], ['T', '58–61'], ['A', '99'], ['A', '99, 101']][
-        s.track
-      ],
-    ) +
     '<h2>' +
     t(title) +
     '</h2><div class="orb"></div><p id="cue">' +
@@ -245,10 +246,18 @@ function audioView() {
     '</div><p id="status" role="status">' +
     (voice ? '' : t('Voice unavailable. Follow the timed text.|语音不可用，请跟随定时文字。')) +
     '</p><small>' +
-    t(
-      'Keep your screen on. Switching languages restarts the guide.|请保持屏幕开启。切换语言会重新开始引导。',
+    t('Keep this screen open during the guide.|请保持屏幕开启。切换语言会重新开始引导。') +
+    '</small>' +
+    group(
+      'About this guide',
+      credit(
+        'guide',
+        [null, ['T', '19'], null, null, ['T', '6, 19'], ['T', '58–61'], ['A', '99'], ['A', '99, 101']][
+          s.track
+        ],
+      ),
     ) +
-    '</small></section>'
+    '</section>'
   );
 }
 // A quiet, low-pass filtered noise bed, generated locally and stopped on exit.
@@ -301,7 +310,7 @@ function toggleAudio() {
       $('#cue').textContent = text;
       if ($('#voice')?.checked && !voiceError) {
         const msg = new SpeechSynthesisUtterance(text);
-        msg.lang = language === 'en' ? 'en-US' : 'zh-CN';
+        msg.lang = 'en-US';
         msg.rate = 0.9;
         const local = speechSynthesis
           .getVoices()

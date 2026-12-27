@@ -86,12 +86,6 @@ const more = 'Continue|继续',
   done = 'Finish here|到这里结束';
 const finish = [done, 'finish'];
 const entryPoints = {
-  guide: [
-    'Guided release|引导释放',
-    'What’s on your mind?|此刻你在意什么？',
-    'Choose a feeling, a recent moment or a recurring thought. You can hold it in mind without writing.|选一种感受、最近发生的事或反复出现的想法。也可以只在心里想，不必写下来。',
-    'freedom',
-  ],
   wants: [
     'Releasing wants|释放渴求',
     'What are you holding on to?|你在紧抓什么？',
@@ -156,12 +150,23 @@ function plan(s) {
   const rehearsal = (ahead) => [
     ['Release the want|释放渴求', 'picker', { next: ahead }],
     ['Next question|下一题', ahead],
-    ['Start with the feeling|从感受开始', 'notice', { next: ahead }],
+    ['Stay with the feeling', 'release', { route: 'feeling', next: ahead }],
   ];
   const input = { field: 'focus' };
   if (Object.hasOwn(entryPoints, p)) {
     const [tag, title, body, to] = entryPoints[p];
-    return view(tag, title, body, [['Begin|开始', to]], input);
+    if (p === 'goal')
+      return view(
+        'Goals',
+        'What goal comes to mind?',
+        'Picture it as true today. For example, “I enjoy work that leaves my evenings free.”',
+        [
+          ['Begin', 'sense'],
+          ['Work through the full goal exercise', to],
+        ],
+        input,
+      );
+    return view(tag, title, body, [['Begin', to]], input);
   }
   switch (p) {
     case 'first':
@@ -217,7 +222,7 @@ function plan(s) {
         topics[i][0],
         topics[i][1],
         'Stay with the first reaction. You can keep it in mind or jot down a few words.|留意最初的反应。可以放在心里，也可以写几个字。',
-        [go(topics[i][2] || 'notice'), ['Explore both sides|探索两面', 'sides']],
+        [go(topics[i][2] || 'sense'), ['Explore both sides', 'sides']],
         input,
       );
     case 'notice':
@@ -236,7 +241,7 @@ function plan(s) {
     case 'freedom':
       return view(
         '01 · Choose freedom|01 · 选择自由',
-        'Would you choose freedom over wanting approval, control or security?|比起渴求认可、掌控或安全感，你是否更愿意选择自由？',
+        'Could feeling free matter more than getting what you want right now?|比起渴求认可、掌控或安全感，你是否更愿意选择自由？',
         'Could being at ease matter more, just for now, than getting the response you want? This is one way to understand imperturbability.|此刻，内心自在能否比得到想要的回应更重要一点？这就是内在不受扰动的一种体验。',
         [
           [yes, 'decide'],
@@ -385,19 +390,6 @@ function plan(s) {
         'When?|什么时候？',
         'Take a moment before answering. You decide the timing.|停一停再回答。由你决定时机。',
         [['Now|现在', next], ['Not yet|还没准备好', 'resist'], finish],
-      );
-    case 'stuck':
-      return view(
-        'When you’re stuck|卡住时',
-        'What feels difficult?|难在哪里？',
-        'You can change what you focus on or stop at any point.|可以换个关注点，也可以随时停下。',
-        [
-          ['I can’t stop thinking|停不下来地想', 'think'],
-          ['I’m trying too hard|太用力了', 'effort'],
-          ['I don’t want to let go|我不愿意放下', 'resist'],
-          ['I feel nothing|没什么感觉', 'blank'],
-          ['I’m judging myself|我在批评自己', 'approvalCheck'],
-        ],
       );
     case 'think':
       return view(
@@ -707,7 +699,7 @@ function plan(s) {
         'Start with the first reaction, even excitement or doubt. Work with one feeling at a time. The goal stays.|从第一个反应开始，兴奋或怀疑都可以。一次处理一种感受，保留目标。',
         [
           ['Three questions · Sedona|三个问题 · 塞多纳', 'could', { next: 'objectAgain' }],
-          ['Find the want|觉察渴求', 'picker', { next: 'objectAgain' }],
+          ['Find the want', 'picker', { next: 'objectAgain' }],
           ['Explore both outcomes|探索两种结果', 'either', { n: 0, reaction: '' }],
         ],
         { field: 'reaction' },
@@ -811,8 +803,8 @@ function plan(s) {
       const to = p === 'either' ? 'without' : 'goalPair';
       return view(
         p === 'either'
-          ? 'Hootlessness · 1 / 2|两种结果都可以 · 1 / 2'
-          : 'Hootlessness · 2 / 2|两种结果都可以 · 2 / 2',
+          ? 'Being okay either way|两种结果都可以 · 1 / 2'
+          : 'Being okay either way|两种结果都可以 · 2 / 2',
         outcomes[p === 'either' ? 0 : 1],
         'Bring your goal to mind. You can still prefer it. Answer honestly, even if the answer is no.|想起你的目标。你仍然可以希望它实现。即使答案是不可以，也请如实回答。',
         [
@@ -864,27 +856,9 @@ function plan(s) {
           ['Something shifted · continue releasing|有变化 · 继续释放', 'lighter'],
           ['The same feeling|还是一样', 'allow'],
           ['Something else came up|有新的反应', 'notice', { want: null }],
-          ['I’m trying too hard|太用力了', 'effort'],
-          ['I can’t tell|说不清', 'blank'],
-          ['Explore another want|探索另一种渴求', 'picker'],
+
           finish,
         ],
-      );
-    case 'finish':
-      return view(
-        'Notice any gains|留意收获',
-        'What, if anything, feels different?|有什么不同吗？',
-        'You can stop here, even if nothing changed. When you return to your day, notice the next moment you find yourself holding on.|即使没有变化，也可以在这里结束。回到生活中，留意下一次紧抓的时刻。',
-        [
-          ['Done|完成', 'home'],
-          [
-            'Continue releasing · Step 6|继续释放 · 第六步',
-            'lighter',
-            { next: null, want: null, fromCap: false },
-          ],
-          ['Another round|再来一轮', 'notice', { want: null, next: null, reaction: '', fromCap: false }],
-        ],
-        { field: 'gain', showLog: true, credit: 'guide' },
       );
     default:
       throw Error('Unknown practice: ' + p);

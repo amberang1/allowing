@@ -8,14 +8,13 @@
       content="A quiet guided practice for releasing feelings, wants and reactions to goals."
     />
     <title>Allowing — guided releasing</title>
-    <link rel="stylesheet" href="./room.css?v=4" />
-    <script src="./locale.js?v=4" defer></script>
-    <link rel="stylesheet" href="./garden.css?v=4" />
-    <script src="./library.js?v=4" defer></script>
-    <script src="./sessions.js?v=4" defer></script>
-    <script src="./audio.js?v=4" defer></script>
-    <script src="./workbook.js?v=4" defer></script>
-    <script src="./practice.js?v=4" defer></script>
+    <link rel="stylesheet" href="./room.css?v=5" />
+    <link rel="stylesheet" href="./garden.css?v=5" />
+    <script src="./library.js?v=5" defer></script>
+    <script src="./sessions.js?v=5" defer></script>
+    <script src="./audio.js?v=5" defer></script>
+    <script src="./workbook.js?v=5" defer></script>
+    <script src="./practice.js?v=5" defer></script>
     <meta name="theme-color" content="#365f56" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Allowing" />
@@ -25,25 +24,20 @@
     <link rel="icon" type="image/svg+xml" href="./icons/allowing.svg?v=1" />
     <link rel="manifest" href="./manifest.webmanifest?v=1" />
   </head>
-  <body data-title-en="Allowing — guided releasing" data-title-zh="Allowing · 释放练习">
+  <body>
     <header id="top">
       <a class="brand" href="./" aria-label="Allowing — home" title="Return home"
         ><strong>Allowing</strong></a
       >
-      <nav aria-label="Practice / 练习">
-        <a data-practice-link class="nav-link" href="./" aria-current="page">Daily</a
-        ><a class="nav-link" href="?practice=deep">Go deeper</a
-        ><a class="nav-link" href="?practice=explore">Life</a
-        ><a class="nav-link" href="?practice=learn">Study</a>
+      <nav aria-label="Main">
+        <a class="nav-link" href="./" aria-current="page">Practice</a>
+        <a class="nav-link" href="?practice=library">Library</a>
+        <a class="nav-link" href="?practice=journal">Journal</a>
       </nav>
-      <div class="language-switch" role="group" aria-label="Language / 语言">
-        <button type="button" data-language="en" lang="en" aria-pressed="true">EN</button>
-        <button type="button" data-language="zh-CN" lang="zh-CN" aria-pressed="false">中文</button>
-      </div>
-      <button id="saved" type="button"></button>
     </header>
     <main>
       <div id="app"></div>
     </main>
+    <dialog id="assistance" aria-labelledby="helpTitle"></dialog>
   </body>
 </html>
