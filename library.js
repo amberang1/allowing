@@ -1,12 +1,15 @@
 // English and Simplified Chinese live together so each prompt has a matching translation.
 const steps = [
-  'Choose freedom. Would I prefer a little freedom here, even before this changes?|选择自由。即使事情还没改变，我是否更想拥有内在的自由？',
-  'Decide that you can let go. Could I be open to that possibility?|决定自己可以放下。我愿意给自己这个可能吗？',
-  'Notice the want. Could I loosen my need for approval, control or security?|觉察渴求。我能否放下一些对认可、掌控或安全感的渴求？',
-  'Keep practising. Notice the next urge as you go about your day.|持续练习。在日常生活中，留意下一次浮现的渴求。',
-  'When stuck, notice the effort. Can I let go of trying to force a change?|卡住时，觉察那份用力。我能否放下非要改变现状的冲动？',
-  'Notice any gains. What feels different, if anything? There is no required result.|留意收获。有什么不同吗？没有变化也可以。',
+  'Choose freedom. Would I choose inner freedom over getting approval, control or security?|选择自由。比起得到认可、掌控或安全感，我是否更想要内在的自由？',
+  'Decide that you can let go and be free.|决定自己可以放下，获得自由。',
+  'Trace the feeling to a want. Can I let go of wanting approval, control or security?|从感受找到背后的渴求。我能否放下对认可、掌控或安全感的渴求？',
+  'Keep releasing as wants arise, on your own and with others.|持续释放。无论独处还是与人相处，渴求出现时就练习放下。',
+  'If stuck, release wanting to control or change the stuckness.|卡住时，放下想要掌控或改变这份卡住感的渴求。',
+  'Notice any gains. Do you feel lighter, happier or more able to act?|留意收获。你有没有感到更轻松、更愉快或更有行动力？',
 ];
+const stepNote =
+  'Lester Levenson developed the Six Steps. The Sedona workbook includes a fourth want, separation. Allowing uses the three wants emphasised in Larry Crane’s Release Technique and turns the final step into a check-in.|六步法由莱斯特·利文森提出。塞多纳课程手册还列出第四种渴求，即想要分离。Allowing 采用拉里·克兰的释放技巧中强调的三种渴求，并将最后一步改为观察变化。';
+
 const feelings = [
   'Numb|麻木',
   'Sad|难过',
@@ -48,7 +51,7 @@ const groups = [
       [
         'Self-criticism|自我批评',
         'What are you telling yourself you should have done?|你在责怪自己本来应该做什么？',
-        'self',
+        'approvalCheck',
       ],
     ],
   ],
@@ -177,13 +180,13 @@ const syllabus = [
       ],
       [
         'Three questions|三个问题',
-        'Could I asks about possibility. Would I asks about willingness. When invites a choice about timing. Pause between them.|“能不能”问的是可能性，“愿不愿意”问的是意愿，“什么时候”让你选择时机。每问一句，停一下。',
+        '“Could I?” is about possibility. “Would I?” asks about willingness. “When?” lets you choose the timing. Pause between questions.|“能不能”问的是可能性，“愿不愿意”问的是意愿，“什么时候”让你选择时机。每问一句，停一下。',
         '“I could, but I don’t want to” is an honest answer. Explore the reluctance if you like.|“我能，但我不愿意”也是真实的回答。你可以继续探索这份不情愿。',
         'feelings',
       ],
       [
         'The Six Steps|释放六步法',
-        'This adaptation of Lester Levenson’s framework uses three common wants. Revisit any step whenever it helps.|这里根据莱斯特·利文森的六步法改编，聚焦三种常见的渴求。随时可以回到需要的那一步。',
+        stepNote,
         'If you are pushing for a result, go straight to step five.|如果你正急着看到结果，可以直接试试第五步。',
         'wants',
         'steps',
@@ -213,14 +216,14 @@ const syllabus = [
       ],
       [
         'Security|安全感',
-        'Look for the wish to be absolutely certain. Take any practical steps you need to be safe first.|留意想要绝对确定的感觉。先采取必要的行动，确保现实中的安全。',
+        'Wanting a guarantee can feel like lacking security. Notice that feeling, release what you can, then check what changed. Take care of any immediate danger first.|想得到保证时，也许会感到缺少安全感。觉察这份匮乏，试着放下，再感受有什么变化。若有现实危险，请先保障安全。',
         'Once you have checked your plans, is part of you still looking for a guarantee?|确认计划后，你是否仍在寻求一个保证？',
         'security',
       ],
       [
         'Wanting and having|渴求与拥有',
-        'Compare the feeling of reaching for something with imagining that it is already available. Stay curious if they feel alike.|比较急于获得某样东西和想象已经拥有它的感受。若两者相似，也可以继续好奇地观察。',
-        'Picture waiting for praise. Now picture feeling appreciated. What changes in your body?|想象等待赞美，再想象已经感到被欣赏。身体有什么变化？',
+        'In this practice, wanting points to a felt lack. Notice how wanting something feels. Let go of the lack if you can, then check how it feels to have it. Repeat only if you wish.|在这个练习里，渴求指向内心的匮乏感。先感受想要，再试着放下匮乏感，然后体会拥有的感觉。愿意的话可以重复。',
+        'Think of waiting for praise. Can you let go of the feeling of lacking approval and give yourself some now?|想起等待赞美的时刻。能否放下缺少认可的感觉，现在就给自己一些认可？',
         'compare',
       ],
       [
@@ -242,19 +245,19 @@ const syllabus = [
       ],
       [
         'What is CAP?|什么是 CAP？',
-        'CAP stands for courageousness, acceptance and peace. Think of them as three possible places to begin.|CAP 指勇气、接纳与平静。它们是三个可选择的起点。',
+        'CAP stands for courageousness, acceptance and peace. Begin by deciding you can face a problem. You can also start in a state you already recognise.|CAP 指勇气、接纳与平静。先决定自己可以面对问题，也可以从熟悉的状态开始。',
         '“I can face this” may feel possible even on a day when peace feels far away.|即使今天无法平静，你也许仍能感到“我可以面对”。',
         'cap',
       ],
       [
         'Releasing from CAP|从 CAP 释放',
-        'Find a little willingness or ease, then bring the issue back gently. Notice what you still feel pulled to fix.|找到一点意愿或自在，再轻轻想起那件事。留意自己还急着改变什么。',
-        'Try holding the thought of a difficult call alongside the sense that you can handle it.|想起一通难打的电话，同时感受自己有能力应对。',
+        'Decide that you are bigger than the problem. Make that decision again. Notice how you relate to it, then look for any remaining want for approval, control or security.|决定自己比问题更强大，再做一次这个决定。觉察你对问题的感受，然后看看是否还在渴求认可、掌控或安全感。',
+        'Before a difficult call, could you decide to face it and let go of needing the other person to agree?|在一通难打的电话前，能否决定面对它，放下非要对方同意的渴求？',
         'cap',
       ],
       [
         'Attachment and aversion|执着与抗拒',
-        'Attachment pulls you towards something. Aversion pushes it away. Both can arise around one situation.|执着让你想抓住，抗拒让你想推开。面对同一件事，两种感受可以并存。',
+        'Look at both having a goal and going without it. For each outcome, notice what pulls you towards it and what makes you push it away.|分别想象实现与没有实现目标。对每种结果，看看自己想抓住什么，又想推开什么。',
         'You may long for a promotion and dread having less time at home.|你可能盼望升职，也担心陪伴家人的时间变少。',
         'topic',
       ],
@@ -266,19 +269,19 @@ const syllabus = [
       ],
       [
         'Being okay either way|两种结果都可以',
-        '“Hootless” describes being at ease either way while keeping your preference. You can be honest about disappointment.|“Hootless”指保留自己的偏好，同时允许不同的结果。你可以坦诚地面对失望。',
-        'Can you care about getting the job and still be on your own side if you don’t?|你可以在乎这份工作，同时在落选时依然支持自己吗？',
+        'Hootlessness means you can accept either outcome, even if you prefer one. Try both possibilities without assuming that the goal will eventually happen. Then hold in mind the feeling of having it.|这里的放下执着，指的是即使有所偏好，也能接受两种结果。不要预设目标最终一定会实现。感受这两种可能，再体会已经拥有它的感觉。',
+        'You would love the job. Is it okay if you get it? Is it okay if you don’t? If there’s a reaction, start there.|你很想得到这份工作。得到它，可以吗？没有得到它，也可以吗？若有反应，就从那里开始。',
         'either',
       ],
       [
         'Giving yourself approval|给自己认可',
-        'Notice the criticism first. If approval feels too far away, see whether you can pause the criticism for a moment.|先觉察自我批评。如果暂时无法认可自己，看看能否先暂停批评。',
+        'Let go of self-disapproval, a little at a time. Offer yourself approval without needing a reason. Notice where it comes from and give yourself more. If that feels difficult, check for disapproval again.|一点点放下对自己的否定。无需理由地给自己认可，觉察它从哪里来，再给自己更多。若做不到，再看看有没有自我否定。',
         'You can correct a mistake without calling yourself a failure.|你可以改正错误，无需认定自己很失败。',
         'self',
       ],
       [
         'Releasing during the day|日常持续释放',
-        'Use an ordinary transition as a reminder to notice a reaction. Return to your activity when you are ready.|用日常活动之间的空档提醒自己觉察反应。准备好就继续原来的事。',
+        'Notice a contraction in the chest or stomach. Imagine opening a door there. Let the feeling flow through and leave the door open as you return to your day.|留意胸口或胃部的收紧感。想象在那里打开一扇门，让感受流出去。继续日常活动时，保持那扇门敞开。',
         'Before opening your inbox, picture a little space around the tension. Leave that space open as you read.|打开邮箱前，想象紧张感周围有一点空间。阅读时让这份空间保持敞开。',
         'door',
       ],
@@ -307,7 +310,7 @@ const syllabus = [
       ],
       [
         'I am forcing it|我在用力释放',
-        'Notice the effort to make yourself feel better. Let that effort be the focus for a moment.|觉察那份逼自己好起来的用力。暂时把注意力放在这份用力上。',
+        'The effort to get a result can become its own focus. See whether you can let go of wanting to control the stuckness itself.|想要练习见效的那份用力，本身也可以是释放的对象。看看能否放下想要掌控卡住感的渴求。',
         'Can you give yourself one breath off from trying?|能给自己一个呼吸的时间，先不努力吗？',
         'effort',
       ],
@@ -341,3 +344,127 @@ const syllabus = [
 ];
 const lessons = syllabus.flatMap((g) => g[1]);
 const topics = groups.flatMap((g) => g[1]);
+
+// Credit the method separately from the wording, examples and navigation.
+const sourceLabels = {
+  crane: 'Adapted from Larry Crane’s Release Technique|改编自拉里·克兰的释放技巧',
+  lester: 'Lester Levenson · Adapted by Allowing|莱斯特·利文森 · Allowing 改编',
+  sedona: 'Adapted from The Sedona Method|改编自塞多纳释放法',
+  own: 'Allowing exercise|Allowing 原创练习',
+  topic: 'Allowing exercise using the three wants|Allowing 原创练习 · 运用三种渴求',
+  guide: 'Allowing guide to the Release Technique|Allowing 编写的释放技巧引导',
+  notes: 'Allowing practice notes|Allowing 练习笔记',
+};
+const readingLinks = [
+  [
+    'Three wants, having and hootlessness|三种渴求、拥有与放下执着',
+    'https://www.releasetechnique.com/how-to-hold-in-mind-what-you-want/',
+  ],
+  [
+    'CAP, figuring things out and goal work|CAP、反复思考与目标练习',
+    'https://www.releasetechnique.com/the-simple-decision-to-move-your-life-forward/',
+  ],
+  ['Giving yourself approval|给自己认可', 'https://www.releasetechnique.com/looking-for-love/'],
+  [
+    'Six Steps · Sedona workbook, p. 70 (PDF)|六步法 · 塞多纳手册第 70 页（PDF）',
+    'https://s3.amazonaws.com/Sedona.Method/sedona-method-workbook2.pdf#page=70',
+  ],
+  ['Pencil exercise and three questions|铅笔练习和三个问题', 'https://www.sedona.com/how-it-works.asp'],
+  [
+    'Triple Welcoming · Happiness Is Free|三重允许 · Happiness Is Free',
+    'https://www.sedona.com/programs/happiness-is-free',
+  ],
+];
+function lessonCredit([title, body, example, to, art]) {
+  if (art === 'steps') return 'lester';
+  if (art === 'pencil' || to === 'feelings' || to === 'triple') return 'sedona';
+  if (
+    [
+      'approval',
+      'control',
+      'security',
+      'compare',
+      'picker',
+      'cap',
+      'self',
+      'door',
+      'either',
+      'goal',
+      'topic',
+      'effort',
+    ].includes(to)
+  )
+    return 'guide';
+  return 'notes';
+}
+function practiceCredit({ page, mode }) {
+  if (
+    [
+      'first',
+      'feelings',
+      'could',
+      'would',
+      'when',
+      'triple',
+      'welcome1',
+      'welcome2',
+      'welcome3',
+    ].includes(page)
+  )
+    return 'sedona';
+  if (['freedom', 'decide', 'effort'].includes(page)) return 'lester';
+  if (['focusTopic', 'guide', 'notice'].includes(page)) return 'topic';
+  if (
+    [
+      'goal',
+      'behind',
+      'imagine',
+      'object',
+      'objectAgain',
+      'goalPair',
+      'either',
+      'without',
+      'holdGoal',
+      'topic',
+      'sides',
+      'pair',
+      'pairDone',
+    ].includes(page)
+  )
+    return mode === 2 && ['pair', 'pairDone'].includes(page) ? 'own' : 'guide';
+  if (
+    [
+      'cap',
+      'capDecide',
+      'capAgain',
+      'capNotice',
+      'capMind',
+      'capChoose',
+      'state',
+      'fromCap',
+      'wants',
+      'picker',
+      'compare',
+      'several',
+      'wanting',
+      'contrast',
+      'loosen',
+      'moreRelease',
+      'wantCheck',
+      'have',
+      'approvalCheck',
+      'self',
+      'critic',
+      'lessCriticism',
+      'lookAgain',
+      'esteem',
+      'approvalSource',
+      'moreApproval',
+      'door',
+      'open',
+      'thinking',
+    ].includes(page)
+  )
+    return 'crane';
+  return 'own';
+}

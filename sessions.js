@@ -1,70 +1,45 @@
+// A want is the felt lack in this exercise. Keep the three prompts specific.
 const wants = {
-  approval: [
-    'Approval|认可',
-    'I need them to like or understand me.|我需要对方喜欢或理解我。',
-    'Picture waiting for someone to say you did well. What does that reaching feel like?|想象等着别人肯定你。那份渴望是什么感觉？',
-    'Imagine feeling appreciated already. What happens when there is nothing to prove?|想象已经感到被欣赏。不需要证明什么时，感觉如何？',
-    'Could you loosen the need for someone else’s approval?|你能否放下一点非得让别人认可自己的需要？',
-    'Could you offer yourself some approval right now, even without a reply?|即使没有回应，你能否在此刻给自己一点认可？',
-  ],
-  control: [
-    'Control|掌控',
-    'I need this to go my way.|事情必须照我的意思发展。',
-    'Picture waiting for someone to do exactly what you asked. Notice the effort to steer the outcome.|想象等着别人完全照你的要求做。留意那份想左右结果的用力。',
-    'Imagine trusting yourself to respond even if the plan changes. How does that feel?|想象即使计划改变，你也相信自己能应对。感觉如何？',
-    'Could you ease the need to make this go a certain way?|你能否放松一点非要事情按某种方式发展的执着？',
-    'Could you let yourself choose your next move, even without controlling theirs?|即使无法掌控对方，你能否让自己选择下一步？',
-  ],
-  security: [
-    'Security|安全感',
-    'I need to know everything will be okay.|我需要确定一切都会好。',
-    'Picture waiting for a guarantee about tomorrow. Where do you notice that need for certainty?|想象等待一个关于明天的保证。你在哪里感到那份对确定性的需要？',
-    'Recall a moment when you felt supported. Is any of that steadiness available now?|想起曾感到被支持的一刻。此刻能感受到一点那份安稳吗？',
-    'Could you ease the need to know exactly what will happen?|你能否放松一点非要知道结果的需要？',
-    'What support is available to you now? Take any practical steps you need to stay safe.|现在有什么支持可以用得上？请先采取必要的行动，照顾好现实中的安全。',
-  ],
+  approval: {
+    name: 'Approval|认可',
+    example: 'I need them to like or understand me.|我需要对方喜欢或理解我。',
+    notice: 'Bring up the feeling of wanting approval.|让想要得到认可的感觉浮现。',
+    contrast:
+      'Does wanting approval feel like having approval or lacking it?|想要得到认可，感觉像已经拥有认可，还是缺少认可？',
+    release: 'Could you let go of the feeling that you lack approval?|你能否放下这份缺少认可的感觉？',
+    check:
+      'Do you feel more approval, less approval or about the same?|现在，你感受到的认可多了、少了，还是差不多？',
+    have: 'Could you give yourself approval right now?|此刻，你能给自己认可吗？',
+  },
+  control: {
+    name: 'Control|掌控',
+    example: 'I need this to go my way.|事情必须照我的意思发展。',
+    notice: 'Bring up the feeling of wanting control.|让想要掌控的感觉浮现。',
+    contrast:
+      'Does wanting control feel like having control or lacking it?|想要掌控，感觉像已经有了掌控感，还是缺少掌控感？',
+    release: 'Could you let go of the feeling that you lack control?|你能否放下这份缺少掌控感的感觉？',
+    check:
+      'Do you feel more in control, less in control or about the same?|现在，你的掌控感多了、少了，还是差不多？',
+    have: 'Could you allow yourself to have a sense of control now?|此刻，你能允许自己拥有掌控感吗？',
+  },
+  security: {
+    name: 'Security|安全感',
+    example: 'I need to know everything will be okay.|我需要确定一切都会好。',
+    notice: 'Bring up the feeling of wanting security.|让想要安全感的感觉浮现。',
+    contrast:
+      'Does wanting security feel like having security or lacking it?|想要安全感，感觉像已经有了安全感，还是缺少安全感？',
+    release: 'Could you let go of the feeling that you lack security?|你能否放下这份缺少安全感的感觉？',
+    check:
+      'Do you feel more secure, less secure or about the same?|现在，你的安全感多了、少了，还是差不多？',
+    have: 'Could you allow yourself to feel secure now?|此刻，你能允许自己感受到安全感吗？',
+  },
 };
 const capStates = [
-  [
-    'Courageousness|勇气',
-    'Could you decide that you are bigger than this feeling?|你能否决定自己比这份感受更强大？',
-    'Try “I can face this.” Even a little willingness counts.|试着说“我可以面对”。哪怕只有一点意愿也可以。',
-  ],
-  [
-    'Acceptance|接纳',
-    'Could things be as they are for this moment?|这一刻，你能否允许事情如其所是？',
-    'You can still disagree, set a boundary or make a change later.|你依然可以不同意、设立界限，或稍后作出改变。',
-  ],
+  ['Courageousness|勇气', 'Could you decide to face this?|你能否决定面对它？'],
+  ['Acceptance|接纳', 'Could you allow this moment to be as it is?|你能否允许此刻如其所是？'],
   [
     'Peace|平静',
-    'Could you rest for a moment without needing an answer?|你能否暂时歇一歇，不急着找到答案？',
-    'Notice any quiet alongside the thoughts. Let it be as small as it is.|留意想法之间的安静。哪怕只有一点也可以。',
-  ],
-];
-const objections = [
-  [
-    'I don’t deserve it|我不配',
-    'Can you notice the voice deciding what you deserve? Could it rest for one breath?|留意评判你配不配的声音。可以让它歇一个呼吸吗？',
-  ],
-  [
-    'I should have done better|我本该做得更好',
-    'Could you keep what you learned and let go of punishing yourself for a moment?|你能否保留学到的经验，暂时放下对自己的惩罚？',
-  ],
-  [
-    'I might become complacent|我怕自己会松懈',
-    'Is there a fear that criticism is what keeps you improving? Could you care about growing while being kind to yourself?|是否担心失去批评就不会进步？你能否对自己友善，同时依然在乎成长？',
-  ],
-  [
-    'It feels fake|感觉很假',
-    'You can skip praise. Could you simply stop arguing with yourself for a moment?|无需赞美自己。能否先暂停和自己争论？',
-  ],
-  [
-    'I don’t know how|我不知道怎么做',
-    'Imagine sitting beside a friend who feels this way. Could you offer yourself the same patience?|想象陪在有同样感受的朋友身边。你能否也这样耐心地陪伴自己？',
-  ],
-  [
-    'Something else|其他',
-    'What feels difficult about being on your own side? Allow that reaction too.|支持自己这件事，难在哪里？也允许这份反应存在。',
+    'Could you let yourself be at peace with this for a moment?|你能否允许自己带着这件事，平静片刻？',
   ],
 ];
 const pairs = [
@@ -88,18 +63,26 @@ const pairs = [
   ],
 ];
 const goalQuestions = [
-  'Why does this feel like something you must have?|为什么觉得自己非得到它不可？',
-  'What might be difficult about getting it?|得到它可能带来什么困难？',
-  'What feels familiar or comfortable about things staying as they are?|维持现状有什么熟悉或舒服之处？',
-  'What do you fear about not reaching this goal?|如果目标没有实现，你害怕什么？',
+  'Is there any attachment to having this goal?|对实现这个目标，还有什么执着吗？',
+  'Is there any aversion to having it?|对实现它，还有什么抗拒吗？',
+  'Is there any attachment to not having it?|对没有实现它，还有什么执着吗？',
+  'Is there any aversion to not having it?|对没有实现它，还有什么抗拒吗？',
+];
+const goalExamples = [
+  'What do you think you can only feel once you have it?|你认为只有实现目标后，才能有什么感受？',
+  'Would getting it bring a change you would rather avoid?|实现目标后，有什么变化是你想避开的吗？',
+  'What would you get to keep by leaving things as they are?|如果维持现状，你可以保留什么？',
+  'What feels hardest about the possibility of going without it?|如果得不到，你最难接受的是什么？',
+];
+const outcomes = [
+  'Is it okay if you have it?|拥有它，你可以接受吗？',
+  'Is it okay if you don’t have it?|没有它，你可以接受吗？',
 ];
 const more = 'Continue|继续',
   yes = 'Yes|可以',
   no = 'Not right now|暂时不行',
   unsure = 'I’m not sure|不确定',
   notice = 'Notice|觉察',
-  release = 'Letting go|放下',
-  again = 'Try again|再试一次',
   done = 'Finish here|到这里结束';
 const finish = [done, 'finish'];
 const entryPoints = {
@@ -107,7 +90,7 @@ const entryPoints = {
     'Guided release|引导释放',
     'What’s on your mind?|此刻你在意什么？',
     'Choose a feeling, a recent moment or a recurring thought. You can hold it in mind without writing.|选一种感受、最近发生的事或反复出现的想法。也可以只在心里想，不必写下来。',
-    'notice',
+    'freedom',
   ],
   wants: [
     'Releasing wants|释放渴求',
@@ -141,9 +124,9 @@ const entryPoints = {
   ],
   self: [
     'Self-approval|自我认可',
-    'What have you been hard on yourself about?|最近你在为什么事苛责自己？',
+    'What would you like to bring to mind?|你想起了哪件事？',
     'Notice the words you use towards yourself and how they feel.|留意你对自己说了什么，感受如何。',
-    'critic',
+    'approvalCheck',
   ],
   love: [
     'Exploring love|探索爱',
@@ -164,10 +147,14 @@ function plan(s) {
     [no, 'resist'],
     [unsure, 'allow'],
   ];
-  const choose = (to) => Object.entries(wants).map(([want, v]) => [v[1], to, { want }]);
+  const choose = (to) => Object.entries(wants).map(([want, v]) => [v.example, to, { want }]);
+  const complete = s.fromCap
+    ? ['Return to CAP|回到 CAP', 'fromCap']
+    : [s.next ? 'Return to practice|回到练习' : 'Check in|看看现在的感受', next];
   const rehearsal = (ahead) => [
-    ['Explore this reaction|释放这份反应', 'notice', { next: ahead }],
+    ['Release the want|释放渴求', 'picker', { next: ahead }],
     ['Next question|下一题', ahead],
+    ['Start with the feeling|从感受开始', 'notice', { next: ahead }],
   ];
   const input = { field: 'focus' };
   if (Object.hasOwn(entryPoints, p)) {
@@ -197,8 +184,8 @@ function plan(s) {
     case 'door':
       return view(
         'Open the door|打开门',
-        'Where do you sense tightness?|哪里有紧绷感？',
-        'Imagine a small door opening there. Allow the sensation to move if it wants to. There’s no need to push.|想象那里有一扇小门缓缓打开。让感受自然流动，不必用力。',
+        'Can you feel a contraction in your stomach or chest?|胃部或胸口有收紧的感觉吗？',
+        'Imagine opening a door there. Let the feeling flow through it.|想象在那里打开一扇门，让感受从门里流出去。',
         [go('open'), ['I feel nothing|没什么感觉', 'blank']],
         { orb: true },
       );
@@ -216,7 +203,7 @@ function plan(s) {
         'Could you let this be here for a moment?|能否让这份感受在这里待一会儿？',
         'You can leave it alone, like a cloud in the sky. Even the wish for it to go away can be here.|像看着天上的云一样，让它自然存在。连希望它消失的念头也可以在。',
         [
-          ['Stay with the feeling|继续感受', 'could'],
+          ['Three questions · Sedona|三个问题 · 塞多纳', 'could'],
           ['Find the want underneath|看看下面的渴求', 'picker'],
           ['It’s hard to allow|很难允许', 'resist'],
           [s.next ? 'Return to exercise|返回练习' : 'Check in|看看现在的感受', next],
@@ -247,27 +234,28 @@ function plan(s) {
     case 'freedom':
       return view(
         '01 · Choose freedom|01 · 选择自由',
-        'Would you prefer a little freedom here?|你愿意在这件事上多一点自由吗？',
+        'Would you choose freedom over wanting approval, control or security?|比起渴求认可、掌控或安全感，你是否更愿意选择自由？',
         'Could being at ease matter more, just for now, than getting the response you want? This is one way to understand imperturbability.|此刻，内心自在能否比得到想要的回应更重要一点？这就是内在不受扰动的一种体验。',
         [
           [yes, 'decide'],
           [unsure, 'resist'],
+          ['Start with the feeling|从感受开始', 'notice'],
         ],
       );
     case 'decide':
       return view(
         '02 · Decide|02 · 做决定',
-        'Could you decide that you can let go?|你能否决定自己可以放下？',
+        'Could you decide that you can let go and be free?|你能否决定自己可以放下，获得自由？',
         'Try “I can let go, even a little.” Notice any objection without arguing with it.|试试“我可以放下，哪怕一点点”。留意反对的声音，不用争辩。',
         [
-          ['I’m willing|我愿意', 'picker'],
+          ['I decide I can|我决定自己可以', 'picker'],
           ['There’s resistance|有抗拒', 'resist'],
         ],
       );
     case 'compare':
     case 'picker':
       return view(
-        p === 'compare' ? 'Wanting and having|渴求与拥有' : 'Notice the want|觉察渴求',
+        p === 'compare' ? 'Wanting and having|渴求与拥有' : '03 · Notice the want|03 · 觉察渴求',
         'Which sounds closest?|哪一句最贴近你？',
         'Several can fit. Pick one to start, or keep working with the feeling.|可能有几个都符合。先选一个，或直接和感受相处。',
         [...choose('wanting'), ['Several of these|不止一种', 'several'], [unsure, 'unknown']],
@@ -291,49 +279,87 @@ function plan(s) {
         ],
       );
     case 'wanting':
-      return view(w[0], 'What does wanting feel like?|渴求是什么感觉？', w[2], [
-        go('having'),
-        ['Stay with my own situation|回到自己的情境', 'loosen'],
+      return view(w.name, w.notice, w.example, [
+        go('contrast'),
+        ['I can’t feel it|我感受不到', 'unknown'],
       ]);
-    case 'having':
+    case 'contrast':
       return view(
-        w[0],
-        w[3],
-        'Compare the feeling of reaching for it with the sense of already having it. Either answer is fine.|比较一下渴求与已经拥有的感受。任何答案都可以。',
+        w.name,
+        w.contrast,
+        'Pause and sense the difference. Choose what feels true.|停下来感受两者的差别。选符合真实感受的答案。',
         [
-          ['I notice a difference|感觉到不同', 'loosen'],
-          ['They feel the same|感觉一样', 'same'],
-          [unsure, 'unknown'],
+          ['Lacking|缺少', 'loosen'],
+          ['Having|拥有', 'have'],
+          [unsure, 'same'],
         ],
       );
     case 'same':
       return view(
-        notice,
-        'Could you let go of needing to feel a difference?|你能否放下非要感到不同的需要？',
-        'You can work with the urge itself, even if the image didn’t help.|即使想象没有帮助，也可以直接感受这份冲动。',
-        [go('loosen'), ['Try the three questions|试试三个问题', 'could']],
-      );
-    case 'loosen':
-      return view(
-        w[0],
-        w[4],
-        'You can still ask for what matters to you. Pause and listen for an honest answer.|你仍可以提出自己在乎的需要。停一下，听听真实的答案。',
+        w.name,
+        'What does the wanting itself feel like?|渴求本身是什么感觉？',
+        'Notice the pull to get something. If there is no sense of lack, you can leave it there.|留意想得到某样东西的冲动。如果没有匮乏感，就停在这里也可以。',
         [
-          [yes, 'have'],
-          [no, 'resist'],
-          ['I’m forcing it|我在用力', 'effort'],
+          ['I notice a sense of lack|我觉察到了匮乏感', 'loosen'],
+          ['Stay with the feeling|留在感受中', 'could', { want: null }],
+          complete,
         ],
       );
+    case 'loosen':
+    case 'moreRelease':
+      return view(
+        w.name,
+        p === 'loosen'
+          ? w.release
+          : s.repeat % 2
+            ? 'And a little more?|还能再放下一点吗？'
+            : 'Could you let go of a little more of that lack?|能否再放下一点那份匮乏感？',
+        s.want === 'security'
+          ? 'You can still take the practical steps you need to stay safe.|你仍可以采取必要的行动来保障安全。'
+          : 'Keep your preference. Pay attention to the feeling of missing something.|可以保留你的愿望。留意那份觉得缺少了什么的感觉。',
+        [
+          [p === 'loosen' ? yes : 'A little more|再放一点', 'moreRelease'],
+          ['Check how I feel|看看现在的感觉', 'wantCheck'],
+          ['I’m forcing it|我在用力', 'effort'],
+          [no, 'resist'],
+        ],
+      );
+    case 'wantCheck':
+      return view(
+        w.name,
+        w.check,
+        'Compare this to the start of the round. Any answer is welcome.|和这一轮开始时比较一下。如实回答就好。',
+        [
+          ['More|多了', 'have'],
+          ['Less|少了', 'stillWant'],
+          ['About the same|差不多', 'stillWant'],
+          [unsure, 'unknown'],
+        ],
+      );
+    case 'stillWant':
+      return view(
+        w.name,
+        'Is there still a feeling of wanting?|还有渴求的感觉吗？',
+        'If nothing shifted, you can let that be true too.|如果没有变化，也可以如实感受。',
+        [['Release some more|继续释放', 'loosen'], ['Notice the effort|觉察用力', 'effort'], complete],
+      );
     case 'have':
-      return view(w[0], w[5], 'Pause here. What is it like now?|在这里停一停。现在感觉怎样？', [
-        ['Still wanting|仍在渴求', 'loosen'],
-        ['Explore another want|探索另一种渴求', 'picker'],
-        [more, next],
-      ]);
+      return view(
+        w.name,
+        w.have,
+        'Take a moment to experience having it. No need to imagine anyone else changing.|停下来体会拥有的感觉。无需想象别人改变。',
+        [
+          ['I’m still wanting|仍在渴求', 'loosen'],
+          ['Explore another want|探索另一种渴求', 'picker'],
+          complete,
+          ...(s.want === 'approval' ? [['Practise self-approval|练习自我认可', 'approvalCheck']] : []),
+        ],
+      );
+
     case 'could':
       return view(
         '1 / 3',
-        w ? w[4] : 'Could you let go of this feeling?|你能否放下这份感受？',
+        'Could you let go of this feeling?|你能否放下这份感受？',
         'Explore the possibility for a moment. An honest no is welcome.|先看看有没有这个可能。真实的“不”也可以。',
         [
           [yes, 'would'],
@@ -365,7 +391,7 @@ function plan(s) {
           ['I’m trying too hard|太用力了', 'effort'],
           ['I don’t want to let go|我不愿意放下', 'resist'],
           ['I feel nothing|没什么感觉', 'blank'],
-          ['I’m judging myself|我在批评自己', 'critic'],
+          ['I’m judging myself|我在批评自己', 'approvalCheck'],
         ],
       );
     case 'think':
@@ -382,7 +408,7 @@ function plan(s) {
     case 'thinking':
       return view(
         'Overthinking|想太多',
-        'Could you put down the search for an answer for one breath?|能否暂时放下寻找答案的需要，哪怕一个呼吸？',
+        'Could you let go of wanting to figure this out?|你能否放下非要想明白的渴求？',
         'If you fear something will go wrong when you stop thinking, allow that fear too.|如果担心停止思考就会出问题，也让那份担心在这里。',
         [
           [yes, next],
@@ -394,7 +420,7 @@ function plan(s) {
     case 'effort':
       return view(
         '05 · Stuckness|05 · 卡住时',
-        'Could you stop trying to make this work for a moment?|能否先放下非要让练习见效的用力？',
+        'Could you let go of wanting to change or control this stuckness?|你能否放下想要改变或掌控这份卡住的感觉的渴求？',
         'Notice any checking, pushing or waiting. Could the effort soften, even if the original feeling stays?|留意检查、用力或等待。即使原来的感受还在，能否松一点力？',
         [[yes, next], [no, 'resist'], finish],
       );
@@ -424,71 +450,146 @@ function plan(s) {
     case 'cap':
       return view(
         'CAP',
-        'Where could you begin?|你可以从哪里开始？',
-        'Bring a small difficulty to mind. Choose whichever quality feels accessible today.|想起一件小烦恼。选一个今天比较容易感受到的状态。',
+        'Which feels bigger right now, you or the problem?|此刻，你和问题相比，哪一方更强大？',
+        'CAP stands for courageousness, acceptance and peace. Bring one problem to mind and notice how you feel about it.|CAP 指勇气、接纳与平静。想起一件困扰你的事，觉察面对它时的感受。',
+        [
+          ['The problem|问题', 'capDecide'],
+          ['I do|我', 'capAgain'],
+          [unsure, 'capDecide'],
+          ['Begin in a familiar CAP state|从熟悉的 CAP 状态开始', 'capChoose'],
+        ],
+      );
+    case 'capDecide':
+      return view(
+        'CAP',
+        'Could you decide that you’re bigger than this problem?|你能否决定自己比这个问题更强大？',
+        'If it feels genuine, say yes silently or out loud.|如果愿意，可以在心里或出声说“可以”。',
+        [
+          [yes, 'capAgain'],
+          [no, 'resist'],
+          ['Try a CAP state|试试一种 CAP 状态', 'capChoose'],
+        ],
+      );
+    case 'capAgain':
+      return view(
+        'CAP',
+        'Could you make that decision again?|你能否再做一次这个决定？',
+        'I am bigger than this problem.|我比这个问题更强大。',
+        [
+          [yes, 'capNotice'],
+          ['Pause and notice|停下来感受', 'capNotice'],
+          [no, 'resist'],
+        ],
+      );
+    case 'capNotice':
+      return view(
+        'CAP',
+        'How do you feel about the problem now?|现在，你对这个问题有什么感受？',
+        'The situation may be the same. Notice how you relate to it.|事情可能没有改变。留意自己面对它时的感受。',
+        [go('capMind'), ['I’m pushing myself|我在勉强自己', 'effort']],
+      );
+    case 'capMind':
+      return view(
+        'CAP',
+        'Could you decide that you’re in charge of your mind?|你能否决定由你来做头脑的主人？',
+        'There is no need to stop a thought. Notice whether you can choose where to place your attention.|不必让念头停止。觉察自己能否选择把注意力放在哪里。',
+        [
+          [yes, 'fromCap'],
+          ['Explore a CAP state|探索一种 CAP 状态', 'capChoose'],
+          [no, 'resist'],
+        ],
+      );
+    case 'capChoose':
+      return view(
+        'CAP',
+        'Which state can you access right now?|此刻你能进入哪一种状态？',
+        'You can start with any one of the three.|三种状态任选一种作为起点。',
         [
           ...capStates.map(([name], cap) => [name, 'state', { cap }]),
-          ['None of these|都感受不到', 'blank'],
+          ['I’m not sure|不确定', 'capDecide'],
         ],
       );
     case 'state':
-      return view(state[0], state[1], state[2], [
-        ['I can sense a little|感到了一点', 'fromCap'],
-        ['Try another state|试试其他状态', 'cap'],
-        ['I feel resistance|感到抗拒', 'resist'],
+      return view(state[0], state[1], 'Stay with that experience for a moment.|在这份体验中停留片刻。', [
+        [yes, 'fromCap'],
+        ['Try another state|试试其他状态', 'capChoose'],
+        [no, 'resist'],
       ]);
     case 'fromCap':
       return view(
-        state[0],
-        'Bring the situation back to mind.|再想起那件事。',
-        'Stay with any steadiness you found. What do you still want to change, prove or guarantee?|带着刚才的安稳，看看还想改变、证明或确保什么。',
+        'CAP',
+        'Do you still want approval, control or security?|此刻，你还渴求认可、掌控或安全感吗？',
+        'Think of the problem again. Choose the want you notice most, or rest here if none comes up.|再次想起问题，选择最明显的渴求。若没有，就在这里停留片刻。',
         [
-          ['Explore a want|探索渴求', 'picker'],
-          ['Release a feeling|释放感受', 'could'],
-          ['Rest here|在此停留', next],
+          ...Object.entries(wants).map(([want, v]) => [v.name, 'wanting', { want, fromCap: true }]),
+          ['I’m not sure|不确定', 'picker', { fromCap: true }],
+          ['Rest here|在这里停留', next],
+        ],
+      );
+    case 'approvalCheck':
+      return view(
+        'Self-approval|自我认可',
+        'Are you approving or disapproving of yourself?|此刻，你在认可自己，还是否定自己？',
+        'Notice how you feel towards yourself as you bring this situation to mind.|想到这件事时，觉察你对自己的感受。',
+        [
+          ['Disapproving|否定自己', 'critic'],
+          ['Approving|认可自己', 'esteem'],
+          [unsure, 'lookAgain'],
         ],
       );
     case 'critic':
+    case 'lessCriticism':
       return view(
         'Self-approval|自我认可',
-        'Could you ease up on criticising yourself?|你能否松开一点对自己的责备？',
-        'Notice the tone you use with yourself. Try giving the criticism a brief rest.|留意自己对自己说话的语气。试着让批评歇一歇。',
+        p === 'critic'
+          ? 'Could you let go of disapproving of yourself?|你能否放下对自己的否定？'
+          : s.repeat % 2
+            ? 'Could you let go of a little more?|还能再放下一点吗？'
+            : 'Could you let go of a little more self-disapproval?|能否再放下一点对自己的否定？',
+        'Feel the disapproval itself. Let it go as far as you are willing.|直接感受这份否定。愿意放多少，就放多少。',
         [
-          [yes, 'esteem'],
-          [no, 'blocks'],
+          [p === 'critic' ? yes : 'Let go of more|再放一点', 'lessCriticism'],
+          ['Give myself approval|给自己认可', 'esteem'],
+          [no, 'lookAgain'],
+          complete,
         ],
+      );
+    case 'lookAgain':
+      return view(
+        'Self-approval|自我认可',
+        'Can you feel any disapproval towards yourself right now?|此刻能否感觉到一点对自己的否定？',
+        'Notice the feeling, even if it is very faint.|留意这份感觉，哪怕它很微弱。',
+        [[yes, 'critic'], ['Try giving myself approval|试着给自己认可', 'esteem'], complete],
       );
     case 'esteem':
       return view(
         'Self-approval|自我认可',
-        'Could you give yourself a little approval, for no reason?|你能否无条件地给自己一点认可？',
-        'You can still learn from what happened. Stay with any warmth or kindness that comes naturally.|你依然可以从经历中学习。让自然出现的温暖或善意停留一会儿。',
-        [
-          [yes, next],
-          ['A little more|再多一点', 'moreApproval'],
-          ['I can’t right now|现在做不到', 'blocks'],
-        ],
+        'Could you give yourself some approval for no reason?|能否无条件地给自己一些认可？',
+        'You can give it to yourself as you are.|你可以认可此刻的自己。',
+        [[yes, 'approvalSource'], ['I can’t right now|现在做不到', 'lookAgain'], complete],
+      );
+    case 'approvalSource':
+      return view(
+        'Self-approval|自我认可',
+        'Where is that approval coming from?|这份认可来自哪里？',
+        'Notice what it feels like to give it to yourself.|感受这份由自己给予的认可。',
+        [go('moreApproval'), ['I feel disapproval|感到自我否定', 'critic']],
       );
     case 'moreApproval':
       return view(
         'Self-approval|自我认可',
-        'Where does this approval come from?|这份认可从哪里来？',
-        'See if you can offer yourself a little more, just as you are.|看看能否再给此刻的自己多一点认可。',
-        [go(next), ['Evening practice|睡前练习', 'audio', { track: 4 }]],
+        s.repeat % 2
+          ? 'And a little more?|还能再多给自己一点吗？'
+          : 'Could you give yourself even more approval?|能否再多给自己一些认可？',
+        'Pause to feel it before repeating.|重复之前，停下来感受一下。',
+        [
+          ['Give a little more|再多给一点', 'moreApproval'],
+          ['I notice disapproval|觉察到否定', 'critic'],
+          complete,
+          ['Evening practice|睡前练习', 'audio', { track: 4 }],
+        ],
       );
-    case 'blocks':
-      return view(
-        'Self-approval|自我认可',
-        'What gets in the way?|是什么让你很难认可自己？',
-        'Choose the thought that comes closest.|选一个最贴近的想法。',
-        objections.map(([title], block) => [title, 'block', { block }]),
-      );
-    case 'block':
-      return view('Self-approval|自我认可', objections[s.block][0], objections[s.block][1], [
-        [again, 'esteem'],
-        ['Stay with this feeling|和感受相处', 'could'],
-        finish,
-      ]);
+
     case 'loveWays':
       return view(
         'Exploring love|探索爱',
@@ -579,9 +680,9 @@ function plan(s) {
         'What part of you says it isn’t possible?|内心有什么声音说这不可能？',
         'Perhaps “I don’t know how”, “It’s too late” or “What would I have to give up?”|也许是“我不知道怎么做”“太迟了”或“我必须放弃什么？”',
         [
-          ['Release this feeling|释放这份感受', 'could', { next: 'objectAgain' }],
+          ['Three questions · Sedona|三个问题 · 塞多纳', 'could', { next: 'objectAgain' }],
           ['Find the want|觉察渴求', 'picker', { next: 'objectAgain' }],
-          ['Explore both outcomes|探索两种结果', 'goalPair', { n: 0, reaction: '' }],
+          ['Explore both outcomes|探索两种结果', 'either', { n: 0, reaction: '' }],
         ],
         { field: 'reaction' },
       );
@@ -592,38 +693,49 @@ function plan(s) {
         'Notice what comes up when you revisit the goal.|再想起目标，留意浮现的反应。',
         [
           ['One more|还有一个', 'object', { reaction: '' }],
-          ['Explore both outcomes|探索两种结果', 'goalPair', { n: 0, reaction: '' }],
+          ['Explore both outcomes|探索两种结果', 'either', { n: 0, reaction: '' }],
         ],
       );
     case 'goalPair':
       return view(
         'Goals · 5 / 6|目标 · 5 / 6',
         goalQuestions[s.n],
-        'Notice the pull towards or away from this possibility.|留意想靠近或避开这种可能性的感觉。',
+        goalExamples[s.n],
         rehearsal('goalNext'),
         { field: 'reaction', count: s.n + 1 },
       );
     case 'either':
-    case 'without':
+    case 'without': {
+      const to = p === 'either' ? 'without' : 'goalPair';
       return view(
-        'Okay either way · ' +
-          (p === 'either' ? 1 : 2) +
-          ' / 2|两种结果都可以 · ' +
-          (p === 'either' ? 1 : 2) +
-          ' / 2',
         p === 'either'
-          ? 'Is it okay for you to have this?|拥有它，你可以接受吗？'
-          : 'Is it okay if you don’t have it yet?|暂时没有它，你也可以接受吗？',
-        'Keep your preference. You can explore any reaction without forcing a yes.|保留自己的偏好。可以探索任何反应，不必勉强说可以。',
+          ? 'Hootlessness · 1 / 2|两种结果都可以 · 1 / 2'
+          : 'Hootlessness · 2 / 2|两种结果都可以 · 2 / 2',
+        outcomes[p === 'either' ? 0 : 1],
+        'Bring your goal to mind. You can still prefer it. Answer honestly, even if the answer is no.|想起你的目标。你仍然可以希望它实现。即使答案是不可以，也请如实回答。',
         [
-          [yes, p === 'either' ? 'without' : 'action'],
-          ['There’s a reaction|有反应', 'notice', { next: p }],
-          ['Skip for now|先跳过', p === 'either' ? 'without' : 'action'],
+          [yes, to, { n: 0, reaction: '' }],
+          ['There’s a reaction|有反应', 'picker', { next: p }],
+          ['Check the next question|看看下一题', to, { n: 0, reaction: '' }],
         ],
       );
+    }
+    case 'holdGoal':
+      return view(
+        'Goals · 6 / 6|目标 · 6 / 6',
+        'What does it feel like to have your goal now?|此刻，已经实现目标是什么感觉？',
+        'Picture one ordinary moment with it already yours. Hold that experience in mind. Notice whether you are reaching for it again.|想象已经拥有它时的一个日常片刻。体会拥有的感觉，留意是否又开始渴求。',
+        [
+          ['Rest with having it|停留在拥有的感觉中', 'finish'],
+          ['I notice another want|还有渴求', 'picker', { next: 'holdGoal' }],
+          ['Check both outcomes again|再看两种结果', 'either'],
+          ['Consider a next step|考虑下一步', 'action'],
+        ],
+      );
+
     case 'action':
       return view(
-        s.start === 'goal' ? 'Goals · 6 / 6|目标 · 6 / 6' : 'Next step|下一步',
+        'Next step|下一步',
         'What would you naturally do next?|接下来，你自然想做什么？',
         'There may be a practical step to take. It’s also okay to rest or come back later.|也许有一个实际可行的行动。也可以先休息，之后再回来。',
         [finish, ['I’m still pushing|我仍在用力', 'effort', { next: 'finish' }]],

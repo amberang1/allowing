@@ -38,7 +38,7 @@ const directory = [
   [
     'cap',
     'Release from CAP|从 CAP 释放',
-    'Start with courage, acceptance or peace.|从勇气、接纳或平静开始。',
+    'Face a problem from courage, acceptance or peace.|从勇气、接纳或平静出发，面对问题。',
   ],
   [
     'stuck',
@@ -165,11 +165,54 @@ function explore() {
         ),
       )
       .join('') +
-    heading('More practices|更多练习') +
+    heading('Release Technique|释放技巧') +
     '<div class="cluster">' +
-    methods.map(([page, label]) => launch(page, label)).join('') +
+    methods
+      .filter(([page]) => !['feelings', 'triple', 'love'].includes(page))
+      .map(([page, label]) => launch(page, label))
+      .join('') +
+    '</div>' +
+    heading('The Sedona Method|塞多纳释放法') +
+    '<div class="cluster">' +
+    launch('first', 'Pencil exercise|铅笔练习') +
+    methods
+      .filter(([page]) => ['feelings', 'triple'].includes(page))
+      .map(([page, label]) => launch(page, label))
+      .join('') +
+    '</div>' +
+    heading('More from Allowing|更多 Allowing 练习') +
+    '<div class="cluster">' +
+    launch('love', 'Exploring love|探索爱') +
     launch('listen', 'Audio guides|语音引导') +
     '</div>'
+  );
+}
+function credit(key) {
+  return '<small class="credit">' + t(sourceLabels[key]) + '</small>';
+}
+function references() {
+  return group(
+    'Methods and sources|方法与出处',
+    '<p>' +
+      t(
+        'Larry Crane’s Release Technique guides the work with wants, CAP and self-approval. The Six Steps come from Lester Levenson. The pencil exercise, three questions and Triple Welcoming are taught in The Sedona Method.|渴求、CAP 与自我认可的练习参考了拉里·克兰的释放技巧。六步法源自莱斯特·利文森。铅笔练习、三个问题和三重允许见于塞多纳释放法。',
+      ) +
+      '</p><p>' +
+      t(
+        'Allowing wrote the prompts, examples, response paths and audio scripts. The readings below give background on the methods. No guide is an original recording or transcript.|练习提示、例子、回答分支和语音稿均由 Allowing 编写。下列资料介绍相关方法。所有引导均为改编，并非原声或逐字稿。',
+      ) +
+      '</p><ul>' +
+      readingLinks
+        .map(
+          ([title, url]) =>
+            '<li><a target="_blank" rel="noopener noreferrer" href="' +
+            url +
+            '">' +
+            t(title) +
+            ' ↗</a></li>',
+        )
+        .join('') +
+      '</ul>',
   );
 }
 function learn() {
@@ -193,6 +236,7 @@ function learn() {
         ),
       )
       .join('') +
+    references() +
     group(
       'About Allowing|关于 Allowing',
       '<p>' +
@@ -222,10 +266,13 @@ function lesson() {
   const [title, body, example, to, art] = lessons[s.i];
   return section(
     title,
-    (art === 'steps' ? listSteps() : art ? illustration(art) : '') +
+    credit(lessonCredit(lessons[s.i])) +
+      (art && art !== 'steps' ? illustration(art) : '') +
       '<p>' +
       t(body) +
-      '</p><blockquote>' +
+      '</p>' +
+      (art === 'steps' ? listSteps() : '') +
+      '<blockquote>' +
       t(example) +
       '</blockquote>' +
       button('Try it now|现在试试', () => start(to), 'primary'),
@@ -264,6 +311,39 @@ function field(key) {
     '</textarea>'
   );
 }
+function practiceHint(v) {
+  const essential =
+    v.field ||
+    [
+      'first',
+      'door',
+      'open',
+      'blank',
+      'cap',
+      'wanting',
+      'capAgain',
+      'fromCap',
+      'imagine',
+      'holdGoal',
+      'block',
+      'finish',
+      'think',
+      'welcome1',
+      'welcome2',
+      'welcome3',
+    ].includes(s.page);
+  if (simple && !essential) return '';
+  if (!essential && ['crane', 'lester', 'guide'].includes(practiceCredit(s))) {
+    return (
+      '<details class="explain"><summary>' +
+      t('What does this mean?|这是什么意思？') +
+      '</summary><p>' +
+      t(v.body) +
+      '</p></details>'
+    );
+  }
+  return '<p>' + t(v.body) + '</p>';
+}
 function practice() {
   const v = plan(s);
   const showFocus = [
@@ -289,31 +369,14 @@ function practice() {
     t(v.tag) +
     (v.count ? ' · ' + v.count + ' / 4' : '') +
     '</span>' +
+    credit(practiceCredit(s)) +
     (context ? '<div class="focus">' + context + '</div>' : '') +
     (v.orb ? '<div class="orb"></div>' : '') +
     '<h2>' +
     t(v.title) +
     '</h2>' +
     (v.image ? illustration(v.image) : '') +
-    (!simple ||
-    v.field ||
-    [
-      'first',
-      'door',
-      'open',
-      'blank',
-      'state',
-      'wanting',
-      'fromCap',
-      'resist',
-      'block',
-      'finish',
-      'thinking',
-      'think',
-      'cap',
-    ].includes(s.page)
-      ? '<p>' + t(v.body) + '</p>'
-      : '') +
+    practiceHint(v) +
     (v.field ? field(v.field) : '') +
     save +
     '<div id="status" role="status"></div>' +
@@ -334,7 +397,7 @@ function practice() {
         button('I need help|需要帮助', () => goTo('help'), 'plain') +
         button('Feelings|情绪', () => goTo('chart'), 'plain') +
         button('Six Steps|六步法', () => goTo('six'), 'plain') +
-        button('CAP', () => goTo('cap'), 'plain') +
+        button('CAP', () => goTo('cap', { fromCap: false, want: null }), 'plain') +
         '</div>')
   );
 }
@@ -351,7 +414,7 @@ function help() {
         ['blank', 'I feel nothing|没感觉'],
         ['effort', 'I’m forcing it|我在用力'],
         ['resist', 'I’m reluctant|我不情愿'],
-        ['critic', 'I’m judging myself|我在苛责自己'],
+        ['approvalCheck', 'I’m judging myself|我在苛责自己'],
         ['unknown', 'I can’t name it|我说不清'],
       ]
         .map(([page, label]) => button(label, () => goTo(page)))
@@ -488,7 +551,11 @@ const views = {
   six: () =>
     section(
       'Six Steps|释放六步法',
-      listSteps() +
+      credit('lester') +
+        '<p>' +
+        t(stepNote) +
+        '</p>' +
+        listSteps() +
         button(
           s.start ? 'Return to practice|返回练习' : 'Try it now|现在试试',
           s.start ? back : () => start('wants'),
@@ -574,10 +641,19 @@ function goTo(page, patch = {}) {
 }
 function advance(page, patch = {}) {
   if (page === 'home') return move({ page: 'home', tab: 'home' }, true);
+  if (page === s.page && ['moreRelease', 'lessCriticism', 'moreApproval'].includes(page)) {
+    s.repeat = (s.repeat || 0) + 1;
+    render();
+    return;
+  }
+  patch = { repeat: 0, ...patch };
+  if (page === 'fromCap' || page === 'finish' || page === 'check' || page === s.next)
+    patch.fromCap = false;
   if (page === 'pairNext' || page === 'goalNext') {
     const pair = page === 'pairNext';
-    return goTo(s.n === 3 ? (pair ? 'pairDone' : 'either') : pair ? 'pair' : 'goalPair', {
+    return goTo(s.n === 3 ? (pair ? 'pairDone' : 'holdGoal') : pair ? 'pair' : 'goalPair', {
       n: s.n + 1,
+      fromCap: false,
       next: null,
       want: null,
       reaction: '',
@@ -646,6 +722,9 @@ function init() {
           'saved',
           'first',
           'think',
+          'compare',
+          'either',
+          'six',
         ].includes(key)
       ? key
       : 'home';

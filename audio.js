@@ -1,92 +1,91 @@
 // Only the authored cues go to speech synthesis. Entries never enter the player.
 const settle =
   'Get comfortable. Notice what is supporting your body.|找个舒服的姿势。感受身体被支撑的地方。';
-const ease = 'Could you let go of a little of that effort?|能否放下一点那份用力？';
+const moreCue = 'Could you let go of a little more?|能否再放下一点？';
 const stay = 'Stay here for a while. Nothing needs to happen.|在这里停一会儿。什么都不必发生。';
 const endCue =
   'Take your time. When you are ready, look around and return to your day.|慢慢来。准备好了，就看看周围，继续今天的生活。';
 const shortCues = [
   settle,
-  'What feeling or sensation is here right now?|此刻有什么感受或身体感觉？',
-  'Could you let it be here for one breath?|能否让它停留一个呼吸？',
-  'If there is an urge to change it, could you welcome that too?|如果想改变它，也能允许这份冲动吗？',
-  ease,
-  'What do you notice now? The feeling can stay or change.|现在你觉察到什么？感受可以留下，也可以改变。',
+  'Think of a small irritation. Do you notice any tightness in your chest or stomach?|想起一件小烦恼。胸口或胃部有没有紧绷的感觉？',
+  'Imagine opening a door where you feel it.|想象在感受到紧绷的地方打开一扇门。',
+  'Could you let the feeling flow through that door?|你能否让这份感受从门里流出去？',
+  moreCue,
+  'Think of that moment again. What do you feel now?|再次想起那个时刻。现在感觉怎样？',
+  'Can you leave the door open as you go about your day?|继续今天的生活时，能让那扇门保持敞开吗？',
   endCue,
 ];
 const arrive = [
   settle,
-  'Notice the space around you. Let your eyes rest.|留意周围的空间。让眼睛休息一下。',
-  'Bring to mind a small challenge. Pick one that feels manageable.|想起一件你觉得可以面对的小事。',
-  'Could you decide that you can face it, even while the feeling is here?|即使感受还在，你能否决定自己可以面对它？',
-  'Try saying quietly, I am bigger than this feeling.|试着轻声说，我比这份感受更强大。',
-  'Allow that little bit of courage to be here.|让这一点勇气留在这里。',
-  'Could you allow things to be as they are, just for now?|这一刻，能否允许事情如其所是？',
-  'You can still choose what to do later.|稍后，你依然可以选择怎么做。',
-  'What is it like to stop looking for an answer for a moment?|暂时不再寻找答案，感觉怎样？',
-  'Notice any quiet alongside your thoughts.|留意想法之间的一点安静。',
+  'Think of a problem you are willing to face today.|想起一件今天愿意面对的事。',
+  'Does the problem seem bigger than you, or do you feel bigger than the problem?|问题似乎比你强大，还是你比问题更强大？',
+  'Could you decide that you are bigger than this problem?|你能否决定自己比这个问题更强大？',
+  'If you are willing, say yes to yourself.|如果愿意，在心里说一声可以。',
+  'Could you make the decision again? I am bigger than this problem.|能否再决定一次？我比这个问题更强大。',
+  'How do you feel about it now?|你现在对这件事有什么感受？',
+  'Could you decide that you are in charge of your mind?|你能否决定由你来做头脑的主人？',
+  'Notice any courage, acceptance or peace that is here.|留意此刻有没有勇气、接纳或平静。',
+  'Is there a sense of being able to face it?|有没有一种我能面对的感觉？',
+  'Can you allow the situation to be as it is right now?|此刻你能否允许事情如其所是？',
+  'Is there any peace available to you now?|现在，能否感受到一些平静？',
   stay,
 ];
 const fromState = [
-  'Stay with whichever quality you noticed. A little willingness is enough.|留在刚才的状态里。一点点意愿就够了。',
-  'Bring the situation to mind again, gently.|再轻轻想起那件事。',
-  'Do you want someone to understand or approve of you?|你希望有人理解你或认可你吗？',
-  wants.approval[4],
-  wants.approval[5],
-  'Do you want the outcome to go a particular way?|你希望事情一定要按某种方式发展吗？',
-  wants.control[4],
-  'Are you reaching for a guarantee?|你在寻求一个保证吗？',
-  wants.security[4],
-  'Return to that little bit of willingness or quiet.|回到刚才那一点意愿或安静中。',
-  'Look again. How do you feel about the situation now?|再看一看。现在对这件事有什么感受？',
+  'Bring the situation back to mind. From here, notice which wants are present. Skip any that do not fit.|重新想起这件事。从此刻的状态看看有哪些渴求。没有的就跳过。',
+  ...Object.values(wants).flatMap((w) => [w.notice, w.contrast, w.release, moreCue, w.check, w.have]),
+  'Look at the situation again. How do you feel towards it now?|再次看看这件事。现在你对它有什么感受？',
   stay,
 ];
+const releaseWant =
+  'If there’s a reaction, is it wanting approval, control or security? Could you let go of that want?|若有反应，是想要认可、掌控还是安全感？能否放下这份渴求？';
 const tracks = [
-  ['Quick release|快速释放', 2, shortCues],
+  ['Quick release · Open the door|快速释放 · 打开门', 2, shortCues],
   [
-    'Put down the search for an answer|放下寻找答案的执着',
+    'Let go of figuring it out|放下想明白的渴求',
     5,
     [
       settle,
-      'What question keeps returning to your mind?|哪个问题一直在脑海中出现？',
-      'Listen to the question once, without answering it.|听一遍这个问题，暂时不用回答。',
-      'How does it feel to keep reaching for the answer?|不断寻找答案是什么感觉？',
-      'Is there anything new to consider right now?|现在有新的信息可以参考吗？',
-      'Could you let the question wait for one breath?|能否让问题等一个呼吸？',
-      'What are you afraid might happen if you stop trying?|如果暂时不再努力，你怕发生什么？',
-      'Let the concern be here for a moment.|让这份担忧在这里停留片刻。',
-      ease,
-      'You can come back to this when you have more information.|有更多信息后，可以再回到这件事。',
-      'Is there one practical thing to do, or can this wait?|现在有什么事可以做？还是可以再等等？',
+      'What are you trying to figure out?|你一直想弄明白什么？',
+      'Does your mind have the answer right now?|此刻，你的头脑有答案吗？',
+      'Notice the feeling of searching for that answer.|觉察不断寻找答案的感觉。',
+      'Could you let go of wanting to figure it out?|能否放下非要想明白的渴求？',
+      moreCue,
+      'Bring up the question again. Are you still reaching for an answer?|再想起那个问题。你还在急于寻找答案吗？',
+      releaseWant,
+      moreCue,
+      'Are you disapproving of yourself for not knowing?|你是否因为不知道答案而否定自己？',
+      'Could you let go of that disapproval?|能否放下这份否定？',
+      'Could you give yourself approval now, even without an answer?|即使没有答案，现在能否给自己认可？',
+      'Notice how you feel about the question now.|觉察现在你对这个问题的感受。',
       endCue,
     ],
   ],
   ['Enter CAP|进入 CAP', 5, [...arrive, endCue]],
   ['Release from CAP|从 CAP 释放', 10, [...arrive, ...fromState, endCue]],
   [
-    'Evening self-approval|睡前自我认可',
+    'Evening self-approval · Esteem Bath|睡前自我认可 · 自尊浴',
     10,
     [
-      'Let your body settle into the bed. There is no need to answer out loud.|让身体安稳地躺在床上。不必说出答案。',
-      'Let the day come to a close.|让今天慢慢结束。',
-      'Is there a small moment you keep replaying?|有没有一个反复想起的片段？',
-      'Notice how you speak to yourself about it.|留意你是怎样对自己说的。',
-      'What is it like to listen to that voice?|听到这个声音，感觉怎样？',
-      'Could the criticism rest for tonight?|今晚，能否让批评休息一下？',
-      'You can keep what you learned.|学到的东西依然可以保留。',
-      ease,
-      'If you are still judging yourself, allow that feeling too.|如果还在评判自己，也允许这份感受。',
-      'What would you say to a friend who had the same day?|如果朋友也经历了这样的一天，你会怎么对他说？',
-      'Could you offer yourself that same patience?|可以把同样的耐心给自己吗？',
+      'Let your body settle into the bed. You can answer silently.|让身体安稳地躺在床上。在心里回答就好。',
+      'Bring to mind a moment from today.|想起今天的一个片刻。',
+      'Are you still trying to figure anything out about it?|你还想把什么事情弄明白吗？',
+      'Could you let go of wanting to figure it out?|你能否放下非要想明白的渴求？',
+      moreCue,
+      'Are you approving or disapproving of yourself?|此刻你在认可自己，还是否定自己？',
+      'If you notice any self-disapproval, could you let it go?|如果觉察到自我否定，你能放下它吗？',
+      moreCue,
+      'And a little more?|再放下一点呢？',
+      'Could you give yourself some approval, for no reason?|你能否无条件地给自己一些认可？',
+      'If that is difficult, notice any remaining disapproval.|如果做不到，留意还有没有对自己的否定。',
+      'Could you let go of that disapproval?|能否放下那份否定？',
+      moreCue,
+      'Now, could you give yourself some approval?|现在，能给自己一些认可吗？',
+      'Where is that approval coming from?|这份认可来自哪里？',
+      'Notice yourself giving it to yourself.|感受自己给自己的这份认可。',
+      'Could you give yourself more approval?|能否再多给自己一些认可？',
+      'And a little more?|再多一点呢？',
       stay,
-      'Could you give yourself a little approval without earning it?|能否给自己一点无需争取的认可？',
-      'If that feels far away, simply pause the criticism.|如果太难，就先暂停批评。',
-      'Notice where that kindness comes from.|觉察这份善意从哪里来。',
-      'Could you give yourself just a little more?|能再多给自己一点吗？',
-      'You can let tomorrow wait until tomorrow.|明天的事可以留到明天。',
-      stay,
-      'There is nothing left to answer tonight.|今晚不用再回答任何问题。',
-      'Let yourself rest.|安心休息吧。',
+      'As you drift off, you can keep giving yourself approval.|入睡时，可以继续给自己认可。',
     ],
   ],
   [
@@ -94,26 +93,23 @@ const tracks = [
     15,
     [
       settle,
-      'Choose one goal you care about.|选一个你在乎的目标。',
-      'Say it quietly to yourself, once.|在心里对自己说一遍。',
-      'What do you hope it will give you?|你希望它带给你什么？',
-      'And how would that feel?|那会是什么感觉？',
-      'Picture an ordinary morning after reaching your goal.|想象目标实现后一个普通的早晨。',
-      'How would you sit? What would feel different?|你会怎样坐着？有什么不同？',
-      'What would you no longer worry about?|你不再担心什么？',
-      'Is any of that ease available now?|现在能感到一点那份自在吗？',
-      stay,
-      'Notice the first objection that comes to mind.|留意第一个冒出来的顾虑。',
-      'Could that thought be here without deciding for you?|能否让这个想法存在，而不让它替你决定？',
+      'Choose one goal. Say it to yourself.|选一个目标。在心里对自己说一遍。',
+      'What would having it give you?|拥有它会带给你什么？',
+      'And how would you feel then?|那时，你会有什么感受？',
+      'Picture an ordinary day with your goal already realised.|想象目标已经实现后的一个平常日子。',
+      'How would you sit? How would you feel?|你会怎样坐着？会是什么感觉？',
+      'Hold that experience in mind now.|此刻，体会这份拥有的感觉。',
+      'What objection comes up, if any?|有什么顾虑浮现吗？',
+      releaseWant,
+      moreCue,
+      'Could you decide that you are bigger than this objection?|能否决定自己比这份顾虑更强大？',
+      'Notice any courage, acceptance or peace that is here.|留意此刻的勇气、接纳或平静。',
       ...fromState,
-      ...goalQuestions.flatMap((q) => [
-        q,
-        'Let yourself notice your reaction. Could you soften your grip on it?|留意你的反应。能否松开一点对它的紧抓？',
-      ]),
-      'Would it be okay to have this?|拥有它，你可以接受吗？',
-      'Would it be okay if you did not have it yet?|暂时没有它，也可以吗？',
-      'You can keep your preference. There is no correct answer.|你可以保留自己的偏好。没有标准答案。',
-      'What would you naturally do next?|接下来，你自然想做什么？',
+      'Bring your goal back to mind. Be honest with each answer.|再想起你的目标。如实回答每个问题。',
+      ...[...outcomes, ...goalQuestions].flatMap((q) => [q, releaseWant]),
+      'Come back to the experience of already having your goal.|回到已经拥有目标的体验中。',
+      'See it, hear it, feel it. What is it like to have it now?|看一看，听一听，感受一下。现在拥有它是什么感觉？',
+      stay,
       endCue,
     ],
   ],
@@ -122,7 +118,7 @@ function audioList() {
   return (
     intro(
       'Listen|语音引导',
-      'Spoken prompts with quiet pauses, or follow the text in silence. Keep this page open.|聆听带有停顿的语音，或静静跟随文字。请保持页面打开。',
+      'Allowing wrote these guides based on the Release Technique. Listen with a device voice or read in silence.|这些引导由 Allowing 根据释放技巧改编。可用设备语音聆听，或静静跟随文字。',
     ) +
     '<div class="rows">' +
     tracks
@@ -163,7 +159,9 @@ function audioView() {
     '<section class="session"><span class="eyebrow">' +
     min +
     t(' min| 分钟') +
-    '</span><h2>' +
+    '</span>' +
+    credit('guide') +
+    '<h2>' +
     t(title) +
     '</h2><div class="orb"></div><p id="cue">' +
     t(cues[0]) +
@@ -184,7 +182,6 @@ function audioView() {
     button('Start|开始', toggleAudio, 'primary') +
     button('Restart|重新开始', () => {
       stopAudio();
-      render();
       toggleAudio();
     }) +
     button('Finish|结束', () => goTo('finish')) +

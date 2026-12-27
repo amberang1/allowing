@@ -67,6 +67,8 @@ with sync_playwright() as pw:
     text("Save focus on this device")
     path(
         0,
+        "freedom",
+        2,
         "notice",
         2,
         "picker",
@@ -99,51 +101,29 @@ with sync_playwright() as pw:
     fill("freedom")
     path(0, "imagine", 0, "object")
     fill("Too late")
-    path(
-        1,
-        "picker",
-        0,
-        "wanting",
-        0,
-        "having",
-        0,
-        "loosen",
-        0,
-        "have",
-        2,
-        "objectAgain",
-        1,
-        "goalPair",
-    )
+    path(1, "picker", 0, "wanting", 0, "contrast", 0, "loosen", 0, "moreRelease")
+    before = p.evaluate("history.length")
+    path(0, 0, 1, "wantCheck", 0, "have", 2, "objectAgain")
+    assert p.evaluate("history.length") == before + 3
+    path(1, "either", 1, "picker", 2, "wanting", 0, "contrast", 1, "have", 2, "either", 0, "without")
+    assert "yet" not in p.locator("h2").inner_text()
+    tap('[data-language="zh-CN"]')
+    assert "暂时" not in p.locator("h2").inner_text()
+    tap('[data-language="en"]')
+    path(0, "goalPair")
     for i in range(4):
         assert p.evaluate("s.n") == i
+        assert p.locator("h2").inner_text() == p.evaluate("t(goalQuestions[s.n])")
         fill("No " + str(i))
-        path(0, "notice", 0, "allow", 0, "could", 0, "would", 0, "when", 0)
-    path(
-        "either",
-        1,
-        "notice",
-        2,
-        "picker",
-        0,
-        "wanting",
-        0,
-        "having",
-        1,
-        "same",
-        0,
-        "loosen",
-        0,
-        "have",
-        2,
-        "either",
-        0,
-        "without",
-        0,
-        "action",
-        0,
-        "finish",
-    )
+        if i == 0:
+            path(0, "picker", 1, "wanting", 0, "contrast", 0, "loosen", 1, "wantCheck", 2, "stillWant", 2)
+        else:
+            path(2, "notice", 0, "allow", 0, "could", 0, "would", 0, "when", 0)
+    path("holdGoal")
+    assert test in p.locator(".focus").inner_text()
+    path(1, "picker", 0, "wanting", 0, 1, "have", 2, "holdGoal", 0, "finish")
+    launch("either")
+    path(0, 0, 1, 1, 1, 1, "holdGoal")
     print("Goal, wants, saved entries and language OK")
     launch("topics")
     fill("approval")
@@ -153,50 +133,38 @@ with sync_playwright() as pw:
     text("Return to my practice")
     p.wait_for_selector("#entry")
     expect("more praise")
-    path(0, "notice", 4, "blank", 1, "pair", 1, 1, 1, "pairDone")
+    path(2, "notice", 4, "blank", 1, "pair", 1, 1, 1, "pairDone")
     launch("self-approval")
-    path(
-        0,
-        1,
-        "blocks",
-        2,
-        "block",
-        0,
-        "esteem",
-        2,
-        "blocks",
-        3,
-        "block",
-        0,
-        "esteem",
-        0,
-        "check",
-    )
+    path(0, "approvalCheck", 0, "critic", 0, "lessCriticism", 0, 1, "esteem", 1, "lookAgain", 0, "critic", 1, "esteem", 0, "approvalSource", 0, "moreApproval", 0, 0, 2, "check")
     launch("wants")
-    path(
-        0,
-        "freedom",
-        0,
-        "decide",
-        1,
-        "resist",
-        0,
-        "picker",
-        3,
-        "several",
-        1,
-        "wanting",
-        0,
-        "having",
-        0,
-        "loosen",
-        2,
-        "effort",
-        0,
-        "check",
-    )
+    path(0, "freedom", 0, "decide", 1, "resist", 0, "picker", 3, "several", 1, "wanting", 0, "contrast", 0, "loosen", 2, "effort", 0, "check")
     launch("cap")
-    path(1, "state", 0, "fromCap", 1, "could", 0, 0, 0, "check")
+    path(0, "capDecide", 0, "capAgain", 0, "capNotice", 0, "capMind", 0, "fromCap")
+    for choice in range(3):
+        path(choice, "wanting", 0, "contrast", 0, "loosen", 0, "moreRelease", 1, "wantCheck", 0, "have", 2, "fromCap")
+    path(4, "check")
+    launch("cap")
+    path(3, "capChoose", 1, "state", 0, "fromCap", 4, "check")
+    launch("six")
+    assert p.locator("li").count() == 6
+    assert "separation" in p.locator(".sheet").inner_text()
+    launch("learn")
+    text("Methods and sources")
+    assert p.locator('details[open] a').count() == 6
+    launch("triple")
+    assert "Sedona" in p.locator(".credit").inner_text()
+    launch("guide")
+    fill(test)
+    path(0, "freedom", 0, "decide", 0, "picker", 2, "wanting", 0, "contrast")
+    tap("details.explain summary")
+    tap('[data-language="zh-CN"]')
+    assert p.locator("details[open]").count() == 1
+    assert test in p.locator(".focus").inner_text()
+    tap('[data-language="en"]')
+    text("Simple mode")
+    assert not p.locator("details.explain").count()
+    text("Show guidance")
+
     launch("explore")
     p.locator("summary").first.click()
     text("Uncertainty")
@@ -222,6 +190,7 @@ with sync_playwright() as pw:
   }
   for(let i=0;i<lessons.length;i++){
    s={page:'lesson',i};render();check()
+   if(!app.querySelector('.credit')?.innerText)throw Error('Missing source '+i)
    app.querySelector('.sheet button').click();check();if(s.page==='lesson')throw Error('Broken lesson '+i)
   }
   for(let i=0;i<topics.length;i++){
@@ -265,6 +234,7 @@ with sync_playwright() as pw:
   for(let i=0;i<tracks.length;i++){
    spoken=[]
    const [,min,cues]=tracks[i]
+   if(cues.some(q=>q.split('|').length!==2))throw Error('Missing translation')
    start('audio',{track:i});toggleAudio()
    for(let j=1;j<cues.length;j++){elapsed=(j+.1)*min*60/cues.length;tick()}
    if(JSON.stringify(spoken)!==JSON.stringify(cues.map(t)))throw Error('Cue mismatch')
