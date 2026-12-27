@@ -190,19 +190,36 @@ function plan(s) {
       );
     case 'door':
       return view(
-        'Open the door|打开门',
-        'Can you feel a contraction in your stomach or chest?|胃部或胸口有收紧的感觉吗？',
-        'Imagine opening a door there. Let the feeling flow through it.|想象在那里打开一扇门，让感受从门里流出去。',
-        [go('open'), ['I feel nothing|没什么感觉', 'blank']],
-        { orb: true },
+        'Open the door',
+        'Where do you feel tightness?',
+        'Think of a small irritation. Notice your chest or stomach. Imagine a little door opening where you feel the tightness.',
+        [
+          ['Open the door', 'through'],
+          ['Play audio · 2 min', 'audio', { track: 0 }],
+        ],
+        { image: 'door' },
+      );
+    case 'through':
+      return view(
+        'Open the door',
+        'Could you let the feeling flow out?',
+        'Picture it moving through the doorway like a breeze. You can leave the door open even if nothing moves.',
+        [
+          ['Leave the door open', 'open'],
+          ['I can’t feel anything', 'blank'],
+        ],
+        { image: 'door' },
       );
     case 'open':
       return view(
-        'Open the door|打开门',
-        'Could you leave the door open?|能让门保持敞开吗？',
-        'Let your attention return to the room. See if you can carry this openness into your next activity.|把注意力带回周围。看看能否带着这份敞开继续接下来的事。',
-        [go(next), finish],
-        { orb: true },
+        'Open the door',
+        'What do you notice now?',
+        'Bring the situation to mind again. See if you can leave the door open as you return to your day.',
+        [
+          [s.next ? 'Return to exercise' : 'Finish here', s.next || 'finish'],
+          ['Let a little more go', 'through'],
+        ],
+        { image: 'door' },
       );
     case 'allow':
       return view(

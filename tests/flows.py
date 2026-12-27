@@ -265,6 +265,69 @@ with sync_playwright() as pw:
     assert p.locator(".emotion-card").count() == 9
     assert p.evaluate("document.documentElement.scrollWidth<=innerWidth")
 
+    launch("home")
+    text("Open the door")
+    path("door", 0, "through", 0, "open", 1, "through", 0, "open", 0, "finish", 0, "home")
+    text("Open the door")
+    assert p.evaluate("document.querySelector('.openDoor').naturalWidth > 0")
+    text("Play audio · 2 min")
+    path("audio")
+    p.wait_for_function("media?.currentTime > .2")
+    text("Pause")
+    assert p.evaluate("playTimer===null && elapsed>0 && $('#narration').paused")
+    text("Resume")
+    p.wait_for_function("media?.currentTime > elapsed + .1")
+    assert p.evaluate("Math.abs(media.duration-120)<.1")
+    # Speed up time while still decoding the actual recording in Chromium.
+    p.evaluate("media.playbackRate = 12")
+    for i in range(1,8):
+        p.wait_for_function("i=>lastCue===i", arg=i)
+        assert p.locator("#cue").inner_text()==p.evaluate("t(shortCues[lastCue])")
+    p.wait_for_function("s.page==='finish'")
+    assert p.evaluate("media===null && playTimer===null")
+    launch("listen&guide=door")
+    text("Play")
+    p.wait_for_function("media?.currentTime > .4")
+    text("Restart")
+    p.wait_for_function("media && !media.paused && media.currentTime < .35")
+    p.evaluate("window.previousMedia=media")
+    text("Library")
+    assert p.evaluate("previousMedia.paused && !media && !playTimer")
+    p.route("**/open-the-door.m4a", lambda route: route.abort())
+    launch("listen&guide=door")
+    text("Play")
+    p.wait_for_selector("#soundHelp a:visible")
+    assert p.evaluate("!playTimer && !media")
+    p.unroute("**/open-the-door.m4a")
+    text("Retry")
+    p.wait_for_function("media?.currentTime > .1")
+    print("Door exercise and real recording with pause, restart, cues, errors and retry OK")
+    launch("listen")
+    p.evaluate("""()=>{
+      Object.defineProperty(window,'speechSynthesis',{value:{
+        speak(msg){msg.onerror({error:'voice-unavailable'})},
+        getVoices:()=>[],cancel(){}
+      }})
+      Object.defineProperty(window,'SpeechSynthesisUtterance',{value:class {}})
+      start('audio',{track:1});toggleAudio()
+    }""")
+    assert p.evaluate("!playTimer && !$('#soundHelp').hidden && !$('#voice').disabled")
+    text("Play the recorded door guide")
+    p.wait_for_function("media?.currentTime > .1")
+    launch("listen")
+    p.evaluate("""()=>{
+      Object.defineProperty(window,'speechSynthesis',{value:{
+        speak(){},getVoices:()=>[],cancel(){}
+      }})
+      Object.defineProperty(window,'SpeechSynthesisUtterance',{value:class {}})
+      start('audio',{track:2});toggleAudio()
+    }""")
+    p.wait_for_function("!playTimer && !$('#soundHelp').hidden",timeout=8500)
+    p.uncheck("#voice")
+    tap(".primary")
+    assert p.evaluate("playTimer!==null && !speech")
+    print("Unavailable and stalled device speech recovery OK")
+
     launch("listen")
     p.locator(".row").first.click()
     if p.locator("#voice").count():
@@ -284,12 +347,13 @@ with sync_playwright() as pw:
         "Speech simulation",
         p.evaluate("""async ()=>{
  let spoken=[]
- Object.defineProperty(window,'speechSynthesis',{value:{speak:u=>spoken.push(u.text),getVoices:()=>[],cancel(){}}})
+ Object.defineProperty(window,'speechSynthesis',{value:{speak:u=>{if(u.lang!=='en-GB')throw Error('Wrong voice');spoken.push(u.text);u.onstart();u.onend()},
+          getVoices:()=>[{localService:true,lang:'en_GB'}],cancel(){}}})
  Object.defineProperty(window,'SpeechSynthesisUtterance',{value:class{constructor(text){this.text=text}}})
  let tick
  window.setInterval=fn=>{tick=fn;return 1}
  let count=0
-  for(let i=0;i<tracks.length;i++){
+  for(let i=1;i<tracks.length;i++){
    spoken=[]
    const [,min,cues]=tracks[i]
    if(cues.some(q=>!t(q)))throw Error('Missing cue')

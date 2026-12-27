@@ -41,7 +41,7 @@ const fromState = [
 const releaseWant =
   'If there’s a reaction, is it wanting approval, control or security? Could you let go of that want?|若有反应，是想要认可、掌控还是安全感？能否放下这份渴求？';
 const tracks = [
-  ['Quick release · Open the door|快速释放 · 打开门', 2, shortCues],
+  ['Open the door|快速释放 · 打开门', 2, shortCues],
   [
     'Let go of figuring it out|放下想明白的渴求',
     5,
@@ -168,17 +168,22 @@ const tracks = [
 ];
 function audioList() {
   const main = [
-    [0, 'Quick release'],
+    [0, 'Open the door'],
     [1, 'Let go of overthinking'],
     [3, 'Release from CAP'],
     [4, 'Evening self-approval'],
   ];
   const show = ([track, name]) =>
-    row(['audio', name || tracks[track][0], tracks[track][1] + ' min'], 'listen', () =>
-      start('audio', { track }),
+    row(
+      ['audio', name || tracks[track][0], tracks[track][1] + (track === 0 ? ' min · Recorded' : ' min')],
+      'listen',
+      () => start('audio', { track }),
     );
   return (
-    intro('Guided audio', 'Listen with your device voice or follow the words in silence.') +
+    intro(
+      'Guided audio',
+      'Open the door includes a recording. Other guides use your device’s English voice.',
+    ) +
     '<div class="rows">' +
     main.map(show).join('') +
     '</div>' +
@@ -188,17 +193,38 @@ function audioList() {
     )
   );
 }
-let playTimer,
+// Cue boundaries in the recorded two-minute session, in seconds.
+const doorTimes = [0, 10, 28, 42, 59, 76, 92, 110];
+const recording = './open-the-door.m4a';
+const canSpeak = () => Boolean(window.speechSynthesis && window.SpeechSynthesisUtterance);
+let playTimer = null,
   elapsed = 0,
   since = 0,
   lastCue = -1,
   wakeLock,
-  ambience,
-  voiceError = false;
+  ambience;
+let speech,
+  speechTimeout,
+  media,
+  mediaTimeout,
+  run = 0;
+
 function stopSound() {
+  run++;
   clearInterval(playTimer);
   playTimer = null;
-  window.speechSynthesis?.cancel();
+  clearTimeout(mediaTimeout);
+  if (media) {
+    media.onended = media.onerror = media.onwaiting = media.onplaying = media.onpause = null;
+    media.pause();
+    media = null;
+  }
+  clearTimeout(speechTimeout);
+  if (speech) {
+    speech.onstart = speech.onerror = speech.onend = null;
+    speech = null;
+    window.speechSynthesis?.cancel();
+  }
   wakeLock?.release().catch(() => {});
   wakeLock = null;
   ambience?.close().catch(() => {});
@@ -208,46 +234,67 @@ function stopAudio() {
   stopSound();
   elapsed = 0;
   lastCue = -1;
-  voiceError = false;
 }
 const stamp = (sec) => Math.floor(sec / 60) + ':' + String(Math.floor(sec % 60)).padStart(2, '0');
 function audioView() {
   const [title, min, cues] = tracks[s.track];
-  const voice = window.speechSynthesis && window.SpeechSynthesisUtterance;
+  const recorded = s.track === 0;
+  const voice = recorded || canSpeak();
   return (
-    '<section class="session"><span class="eyebrow">' +
+    '<section class="session player"><span class="eyebrow">' +
     min +
-    t(' min| 分钟') +
+    ' min · ' +
+    (recorded ? 'Recorded guide' : voice ? 'Device voice' : 'Timed text') +
     '</span>' +
     '<h2>' +
     t(title) +
-    '</h2><div class="orb"></div><p id="cue">' +
+    '</h2>' +
+    (recorded
+      ? illustration('door') +
+        '<audio id="narration" preload="metadata" playsinline src="' +
+        recording +
+        '"></audio>'
+      : '<div class="orb" aria-hidden="true"></div>') +
+    '<p id="cue">' +
     t(cues[0]) +
-    '</p><progress aria-label="' +
-    t('Time|时间') +
-    '" max="' +
+    '</p>' +
+    '<progress aria-label="Time" max="' +
     min * 60 +
-    '" value="0"></progress><small id="time">0:00 / ' +
+    '" value="0"></progress>' +
+    '<div class="line"><small id="time">0:00 / ' +
     min +
-    ':00</small><div class="cluster center">' +
-    (voice
-      ? '<label><input type="checkbox" id="voice" checked> ' + t('Device voice|设备语音') + '</label>'
-      : '') +
-    (window.AudioContext
-      ? '<label><input type="checkbox" id="wind"> ' + t('Soft wind|轻风声') + '</label>'
-      : '') +
-    '</div><div class="cluster center">' +
-    button('Start|开始', toggleAudio, 'primary') +
-    button('Restart|重新开始', () => {
+    ':00</small><small id="nextCue">Pauses between prompts</small></div>' +
+    '<div class="cluster center playControls">' +
+    button(voice ? 'Play' : 'Start text', toggleAudio, 'primary') +
+    button('Restart', () => {
       stopAudio();
       toggleAudio();
     }) +
-    button('Finish|结束', () => goTo('finish')) +
+    button('Finish', () => advance('finish')) +
+    '</div>' +
+    '<div class="cluster center soundOptions">' +
+    (voice ? '<label><input type="checkbox" id="voice" checked> Narration</label>' : '') +
+    (window.AudioContext ? '<label><input type="checkbox" id="wind"> Soft wind</label>' : '') +
     '</div><p id="status" role="status">' +
-    (voice ? '' : t('Voice unavailable. Follow the timed text.|语音不可用，请跟随定时文字。')) +
-    '</p><small>' +
-    t('Keep this screen open during the guide.|请保持屏幕开启。切换语言会重新开始引导。') +
-    '</small>' +
+    (voice
+      ? ''
+      : 'This browser has no speech service. You can still listen to the recorded door guide.') +
+    '</p>' +
+    '<div id="soundHelp" ' +
+    (voice ? 'hidden' : '') +
+    '>' +
+    (recorded
+      ? '<a href="' + recording + '" target="_blank" rel="noopener">Open audio directly ↗</a>'
+      : button(
+          'Play the recorded door guide',
+          () => {
+            start('audio', { track: 0 });
+            toggleAudio();
+          },
+          'plain',
+        )) +
+    '</div>' +
+    '<small>Keep this screen open during the guide.</small>' +
     group(
       'About this guide',
       credit(
@@ -255,16 +302,18 @@ function audioView() {
         [null, ['T', '19'], null, null, ['T', '6, 19'], ['T', '58–61'], ['A', '99'], ['A', '99, 101']][
           s.track
         ],
-      ),
+      ) + (recorded ? '<p>Allowing’s English script, read by a generated voice.</p>' : ''),
     ) +
     '</section>'
   );
 }
+
 // A quiet, low-pass filtered noise bed, generated locally and stopped on exit.
 function wind() {
   if (!$('#wind')?.checked) return;
   try {
     const a = (ambience = new AudioContext());
+    a.resume().catch(() => {});
     const buf = a.createBuffer(1, a.sampleRate * 6, a.sampleRate),
       samples = buf.getChannelData(0);
     for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
@@ -282,65 +331,149 @@ function wind() {
     $('#wind').checked = false;
   }
 }
-function toggleAudio() {
-  const play = $('.session .primary');
-  if (playTimer) {
-    elapsed += (performance.now() - since) / 1000;
-    stopSound();
-    play.textContent = t('Resume|继续');
-    lastCue = -1;
-  } else {
-    since = performance.now();
-    play.textContent = t('Pause|暂停');
-    wind();
-    const [title, min, cues] = tracks[s.track],
-      duration = min * 60;
-    function tick() {
-      const sec = elapsed + (performance.now() - since) / 1000;
-      if (sec >= duration) {
-        goTo('finish');
-        return;
+function setControls(label) {
+  $('.playControls .primary').textContent = label;
+  for (const el of app.querySelectorAll('.soundOptions input')) el.disabled = playTimer !== null;
+}
+function pauseGuide() {
+  elapsed = media ? media.currentTime : elapsed + (performance.now() - since) / 1000;
+  stopSound();
+  lastCue = -1;
+  setControls('Resume');
+  $('#nextCue').textContent = 'Paused';
+}
+function playbackError(message) {
+  pauseGuide();
+  setControls('Retry');
+  $('#status').textContent = message;
+  $('#soundHelp').hidden = false;
+}
+// Never cancel an unrelated utterance on navigation. Retain each utterance
+// until the browser acknowledges it, including on mobile WebKit.
+function speakCue(text) {
+  const failed = () =>
+    playbackError(
+      'Your device voice didn’t start. Check media volume and silent mode, then retry or turn off narration to read along.',
+    );
+  try {
+    const synth = window.speechSynthesis;
+    if (synth.paused) synth.resume();
+    const msg = new SpeechSynthesisUtterance(text);
+    const english = synth.getVoices().filter((v) => /^en([-_]|$)/i.test(v.lang));
+    const preferred =
+      english.find((v) => v.default && v.localService) ||
+      english.find((v) => v.localService) ||
+      english.find((v) => v.default) ||
+      english[0];
+    if (preferred) msg.voice = preferred;
+    msg.lang = preferred?.lang.replace('_', '-') || 'en-US';
+    msg.rate = 0.9;
+    msg.volume = 1;
+    speech = msg;
+    const active = () => speech === msg && playTimer !== null;
+    msg.onstart = () => {
+      if (active()) clearTimeout(speechTimeout);
+    };
+    msg.onend = () => {
+      if (active()) {
+        clearTimeout(speechTimeout);
+        speech = null;
       }
-      const i = Math.floor((sec * cues.length) / duration);
-      $('progress').value = sec;
-      $('#time').textContent = stamp(sec) + ' / ' + min + ':00';
-      if (i === lastCue) return;
-      lastCue = i;
-      const text = t(cues[i]);
-      $('#cue').textContent = text;
-      if ($('#voice')?.checked && !voiceError) {
-        const msg = new SpeechSynthesisUtterance(text);
-        msg.lang = 'en-US';
-        msg.rate = 0.9;
-        const local = speechSynthesis
-          .getVoices()
-          .find(
-            (v) => v.localService && v.lang.replace('_', '-').toLowerCase() === msg.lang.toLowerCase(),
-          );
-        if (local) msg.voice = local;
-        msg.onerror = (e) => {
-          if (!playTimer || ['canceled', 'interrupted'].includes(e.error)) return;
-          voiceError = true;
-          $('#status').textContent = t(
-            'Voice unavailable. Timed text will continue.|语音不可用，定时文字将继续。',
-          );
-        };
-        speechSynthesis.speak(msg);
-      }
-    }
-    playTimer = setInterval(tick, 250);
-    tick();
-    navigator.wakeLock
-      ?.request('screen')
-      .then((lock) => {
-        if (playTimer) wakeLock = lock;
-        else lock.release();
-      })
-      .catch(() => {});
+    };
+    msg.onerror = () => {
+      if (active()) failed();
+    };
+    speechTimeout = setTimeout(() => {
+      if (active() && !synth.speaking) failed();
+    }, 5000);
+    synth.speak(msg);
+  } catch {
+    failed();
   }
-  for (const el of app.querySelectorAll('input')) el.disabled = !!playTimer;
+}
+function toggleAudio() {
+  if (playTimer !== null) {
+    pauseGuide();
+    return;
+  }
+  const session = ++run;
+  const [, min, cues] = tracks[s.track],
+    duration = min * 60;
+  const times = s.track === 0 ? doorTimes : cues.map((_, i) => (duration * i) / cues.length);
+  const narrated = $('#voice')?.checked;
+  const file = narrated && $('#narration');
+  const valid = () => session === run;
+  const status = $('#status');
+  if ($('#voice')) {
+    status.textContent = '';
+    $('#soundHelp').hidden = true;
+  }
+  if (elapsed >= duration) elapsed = 0;
+  since = performance.now();
+  function tick() {
+    if (!valid()) return;
+    const sec = file ? file.currentTime : elapsed + (performance.now() - since) / 1000;
+    if (sec >= duration) {
+      advance('finish');
+      return;
+    }
+    const i = times.findIndex((_, n) => sec < (times[n + 1] ?? duration));
+    $('progress').value = sec;
+    $('#time').textContent = stamp(sec) + ' / ' + min + ':00';
+    $('#nextCue').textContent =
+      i === cues.length - 1 ? 'Finishing soon' : 'Next prompt in ' + Math.ceil(times[i + 1] - sec) + 's';
+    if (i === lastCue) return;
+    lastCue = i;
+    $('#cue').textContent = t(cues[i]);
+    if (narrated && !file) speakCue(t(cues[i]));
+  }
+  playTimer = setInterval(tick, 250);
+  setControls('Pause');
+  // Begin the recording or first spoken cue inside the original tap.
+  if (file) {
+    media = file;
+    const fail = () => {
+      if (valid()) playbackError('The recording could not play. Retry or open the audio directly.');
+    };
+    file.onwaiting = () => {
+      if (!valid()) return;
+      status.textContent = 'Loading audio…';
+      clearTimeout(mediaTimeout);
+      mediaTimeout = setTimeout(fail, 12000);
+    };
+    file.onplaying = () => {
+      if (valid()) {
+        clearTimeout(mediaTimeout);
+        status.textContent = '';
+      }
+    };
+    file.onpause = () => {
+      if (valid() && file.paused && !file.ended && !file.error) pauseGuide();
+    };
+    file.onended = () => {
+      if (valid()) advance('finish');
+    };
+    file.onerror = fail;
+    try {
+      if (file.error) file.load();
+      if (Math.abs(file.currentTime - elapsed) > 0.05) file.currentTime = elapsed;
+      file.onwaiting();
+      file.play()?.catch(fail);
+    } catch {
+      fail();
+    }
+  }
+  tick();
+  if (!valid()) return;
+  wind();
+  navigator.wakeLock
+    ?.request('screen')
+    .then((lock) => {
+      if (valid()) wakeLock = lock;
+      else return lock.release();
+    })
+    .catch(() => {});
 }
 window.addEventListener('pagehide', () => {
-  if (playTimer) toggleAudio();
+  if (playTimer !== null) pauseGuide();
 });
-window.speechSynthesis?.getVoices();

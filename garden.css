@@ -727,11 +727,61 @@ progress {
   padding: 14px 25px;
   font-weight: 550;
 }
-.listenMain {
-  margin: 6px auto;
+
+.practiceLinks {
   display: flex;
-  gap: 10px;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(6px, 2vw, 24px);
+  padding: 5px 0;
+}
+.practiceLinks .plain {
+  display: flex;
+  align-items: center;
+  gap: 7px;
   font-size: 15px;
+  margin: 0;
+  padding: 6px 4px;
+  min-height: 46px;
+}
+.practiceLinks .plain img {
+  object-fit: contain;
+}
+.practiceLinks::before {
+  content: '';
+  height: 19px;
+  width: 1px;
+  background: var(--edge);
+  order: 1;
+}
+.practiceLinks .plain:last-child {
+  order: 2;
+}
+.openDoor {
+  display: block;
+  width: min(78%, 255px);
+  margin: 18px auto 22px;
+}
+.session:has(.openDoor) h2 {
+  text-wrap: balance;
+}
+@media (max-width: 360px) {
+  .practiceLinks .plain {
+    font-size: 13px;
+    gap: 4px;
+  }
+  .practiceLinks .plain img {
+    width: 31px;
+  }
+}
+@media (max-height: 760px) {
+  .openDoor {
+    width: 165px;
+    margin: 14px auto;
+  }
+  .session:has(.openDoor) {
+    padding-block: 20px;
+  }
 }
 .situations h2 {
   font-size: 25px;
@@ -972,4 +1022,45 @@ body:has(dialog[open]) {
 
 .session textarea:placeholder-shown + .saveFocus {
   display: none;
+}
+.player .playControls {
+  margin: 16px 0 8px;
+  gap: 6px;
+}
+.player .playControls button {
+  margin: 0;
+  padding-inline: 16px;
+}
+.player #cue {
+  min-height: 4.6em;
+  text-wrap: balance;
+}
+.player .soundOptions label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+}
+.player input {
+  accent-color: #365f56;
+  width: 16px;
+  height: 16px;
+}
+.player #soundHelp {
+  margin-bottom: 14px;
+}
+.player small {
+  font-size: 13px;
+}
+.player progress {
+  margin-top: 12px;
+}
+@media (max-width: 380px) {
+  .player .playControls button {
+    font-size: 14px;
+    padding-inline: 10px;
+  }
+  .player small {
+    font-size: 12px;
+  }
 }

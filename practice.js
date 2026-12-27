@@ -108,7 +108,15 @@ function home() {
     '<div class="landing"><div><div class="banner"><h1>What’s on your mind?</h1><p>Take a moment to notice what’s here.</p>' +
     button('Begin releasing', () => start('guide'), 'primary begin', icon('arrow')) +
     '</div>' +
-    button('Listen to a guided practice', () => start('listen'), 'plain listenMain', icon('listen')) +
+    '<div class="practiceLinks">' +
+    button(
+      'Open the door',
+      () => start('door'),
+      'plain',
+      '<img src="./door.webp" alt="" width="42" height="27">',
+    ) +
+    button('Guided audio', () => start('listen'), 'plain', icon('listen')) +
+    '</div>' +
     '</div><div class="situations"><h2>Something more specific?</h2>' +
     situations
       .map(([id, title, symbol]) =>
@@ -544,6 +552,8 @@ function references() {
   );
 }
 function illustration(key) {
+  if (key === 'door')
+    return '<img class="openDoor" src="./door.webp" alt="Leaves drift out through an open doorway on a gentle breeze.">';
   const pencil = key === 'pencil';
   return (
     '<figure><img src="./' +
@@ -884,9 +894,16 @@ function practice() {
         label,
         () => advance(page, patch),
         i === 0 &&
-          ['Begin', 'Continue', 'Done', 'Finish here', 'Return to exercise', 'Release again'].includes(
-            t(label),
-          )
+          [
+            'Open the door',
+            'Leave the door open',
+            'Begin',
+            'Continue',
+            'Done',
+            'Finish here',
+            'Return to exercise',
+            'Release again',
+          ].includes(t(label))
           ? 'primary'
           : '',
       ),
@@ -1057,6 +1074,11 @@ function goTo(page, patch = {}) {
   move({ ...s, page, ...patch });
 }
 function advance(page, patch = {}) {
+  if (s.page === 'door' && page === 'audio') {
+    goTo(page, patch);
+    toggleAudio();
+    return;
+  }
   if (page === 'release' && s.page === 'release') {
     s.repeat = (s.repeat || 0) + 1;
     $('#repeatHint').textContent = repeatHint(shortPractice(s));
@@ -1179,6 +1201,7 @@ function init() {
       ? page
       : [
             'guide',
+            'door',
             'stuck',
             'quick',
             'self',
@@ -1193,6 +1216,8 @@ function init() {
         : 'library',
     start: Object.hasOwn(views, page) ? null : page,
   };
+  if (page === 'listen' && params.get('guide') === 'door')
+    Object.assign(s, { page: 'audio', track: 0, start: 'audio' });
   if (page === 'goal' && Object.hasOwn(examples, example)) s.focus = examples[example];
   history.replaceState({ id: sessionId, level: 0 }, '');
   render();
