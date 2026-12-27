@@ -18,9 +18,9 @@ Larry Crane’s Change Your Life Telecourse Workbook and The Abundance Course ar
 
 The guide branches on button selections. Goal chart rows, actions and worksheet reactions stay in the current session. Only explicitly saved goals, situations and notes go to the journal. These entries are unencrypted in this browser profile. Pinned practice IDs are stored separately.
 
-The two-minute door guide plays a prerecorded English narration generated for Allowing. Its prompt times in `audio.js` follow the audio player’s position. Keep the cue boundaries, script and recording in sync.
+Each of the eight guides uses its own prerecorded English narration generated for Allowing. The player requests the selected AAC file only. Prompts follow the file’s playback position. With narration unchecked, the same prompts follow a local timer. Keep the script, cue times and audio file in sync. A failed recording offers a retry or a direct link to that guide. Each guide also has optional locally generated wind. Keep the page active. Screen wake requests are best effort and background playback varies by device.
 
-The other seven guides send only the authored scripts to the browser speech system. If speech fails or never starts, the player pauses and offers a retry, silent reading or a link to the recording. Voices can be local or network-based depending on the device. Each guide includes timed text and optional locally generated wind. Keep the page active. Screen wake requests are best effort and background playback varies by device.
+Link to a guide using `?practice=listen&guide=morning` or replace `morning` with the filename excluding the extension. The original `guide=door` link still works.
 
 ## Maintenance
 
@@ -28,4 +28,4 @@ The other seven guides send only the authored scripts to the browser speech syst
 - `library.js` holds lessons, topics, source labels and reading links. `workbook.js` defines worksheets, references and additional lessons. `audio.js` provides timed scripts and playback controls.
 - Existing paired strings keep the English text before the vertical bar. The interface uses only English. Always escape user text separately.
 - Bump asset query versions in `index.html` and `feelings.html` when deploying changes.
-- Run `python -m pip install playwright`, `python -m playwright install chromium`, then `python tests/flows.py`. Optionally set `CHROMIUM` to an existing Chromium executable. The tests use a temporary browser profile and a local HTTP server. The tests decode the real AAC recording and simulate device speech. Check actual voice output on target phones.
+- Run `python -m pip install playwright`, `python -m playwright install chromium`, then `python tests/flows.py`. Optionally set `CHROMIUM` to an existing Chromium executable. The tests use a temporary browser profile and a local HTTP server. The tests play all eight AAC files with device speech disabled. Check actual voice output on target phones.

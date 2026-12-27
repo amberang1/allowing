@@ -1,4 +1,4 @@
-// Only the authored cues go to speech synthesis. Entries never enter the player.
+// Only the selected guide loads its recording. Cue times follow the audio file.
 const settle =
   'Get comfortable. Notice what is supporting your body.|找个舒服的姿势。感受身体被支撑的地方。';
 const moreCue = 'Could you let go of a little more?|能否再放下一点？';
@@ -43,28 +43,26 @@ const releaseWant =
 const tracks = [
   ['Open the door|快速释放 · 打开门', 2, shortCues],
   [
-    'Let go of figuring it out|放下想明白的渴求',
+    'Let go of overthinking',
     5,
     [
-      settle,
-      'What are you trying to figure out?|你一直想弄明白什么？',
-      'Does your mind have the answer right now?|此刻，你的头脑有答案吗？',
-      'Notice the feeling of searching for that answer.|觉察不断寻找答案的感觉。',
-      'Could you let go of wanting to figure it out?|能否放下非要想明白的渴求？',
-      moreCue,
-      'Could you release the need to know what to do?|能否放下非要知道该怎么办的渴求？',
-      'Could you let go of needing the answer now?|能否放下现在就要知道答案的渴求？',
-      'For a moment, could you let go of needing to know anything?|这一刻，能否放下非要知道些什么的渴求？',
-      'Could you let go of the urge to keep thinking?|能否放下继续想下去的冲动？',
-      moreCue,
-      'Bring up the question again. Are you still reaching for an answer?|再想起那个问题。你还在急于寻找答案吗？',
-      releaseWant,
-      moreCue,
-      'Are you disapproving of yourself for not knowing?|你是否因为不知道答案而否定自己？',
-      'Could you let go of that disapproval?|能否放下这份否定？',
-      'Could you give yourself approval now, even without an answer?|即使没有答案，现在能否给自己认可？',
-      'Notice how you feel about the question now.|觉察现在你对这个问题的感受。',
-      endCue,
+      'Get comfortable. Notice what is supporting your body.',
+      'Bring to mind a moment from today.',
+      'Which moment still has your attention?',
+      'Are you still trying to figure anything out about it?',
+      'Could you let go of wanting to figure it out?',
+      'Could you let go of a little more?',
+      'Can you allow the situation to be as it is right now?',
+      'Are you wanting approval, wanting control, or wanting to feel safe?',
+      'Could you release that want and see what it feels like to have enough now?',
+      'Are you approving or disapproving of yourself?',
+      'If you notice any self-disapproval, could you let it go?',
+      'And a little more?',
+      'Could you give yourself some approval, for no reason?',
+      'Return to that moment. Is there anything else you notice now?',
+      'Could you release the feeling you have now and notice if you feel lighter?',
+      'Stay here for a while. Nothing needs to happen.',
+      'Take your time. When you are ready, look around and return to your day.',
     ],
   ],
   ['Enter CAP|进入 CAP', 5, [...arrive, endCue]],
@@ -174,15 +172,13 @@ function audioList() {
     [4, 'Evening self-approval'],
   ];
   const show = ([track, name]) =>
-    row(
-      ['audio', name || tracks[track][0], tracks[track][1] + (track === 0 ? ' min · Recorded' : ' min')],
-      'listen',
-      () => start('audio', { track }),
+    row(['audio', name || tracks[track][0], tracks[track][1] + ' min'], 'listen', () =>
+      start('audio', { track }),
     );
   return (
     intro(
       'Guided audio',
-      'Open the door includes a recording. Other guides use your device’s English voice.',
+      'Listen to a guide or switch off narration to follow the prompts in silence.',
     ) +
     '<div class="rows">' +
     main.map(show).join('') +
@@ -193,19 +189,40 @@ function audioList() {
     )
   );
 }
-// Cue boundaries in the recorded two-minute session, in seconds.
-const doorTimes = [0, 10, 28, 42, 59, 76, 92, 110];
-const recording = './open-the-door.m4a';
-const canSpeak = () => Boolean(window.speechSynthesis && window.SpeechSynthesisUtterance);
+// Recording names and the start of each prompt in seconds, in tracks order.
+const recordings = [
+  ['open-the-door', [0, 10, 28, 42, 59, 76, 92, 110]],
+  ['overthinking', [0, 10, 29, 47, 66, 84, 103, 121, 140, 158, 177, 195, 214, 232, 251, 269, 288]],
+  ['enter-cap', [0, 10, 33, 56, 80, 103, 126, 149, 172, 195, 219, 242, 265, 288]],
+  [
+    'release-from-cap',
+    [
+      0, 10, 27, 43, 60, 76, 93, 109, 126, 142, 159, 175, 192, 208, 225, 241, 258, 274, 291, 307, 324,
+      340, 357, 373, 390, 406, 423, 439, 456, 472, 489, 505, 522, 538, 555, 571, 588,
+    ],
+  ],
+  [
+    'self-approval',
+    [0, 12, 28, 52, 78, 110, 143, 178, 202, 229, 262, 294, 332, 363, 394, 430, 466, 505, 542, 581],
+  ],
+  [
+    'goal',
+    [
+      0, 10, 26, 42, 58, 74, 90, 106, 122, 138, 154, 170, 186, 202, 218, 233, 249, 265, 281, 297, 313,
+      329, 345, 361, 377, 393, 409, 425, 441, 457, 473, 489, 505, 521, 537, 553, 569, 585, 601, 617, 633,
+      649, 665, 680, 696, 712, 728, 744, 760, 776, 792, 808, 824, 840, 856, 872, 888,
+    ],
+  ],
+  ['morning', [0, 10, 26, 42, 57, 73, 89, 105, 121, 136, 152, 168]],
+  ['evening', [0, 10, 30, 50, 70, 89, 109, 129, 149, 169, 189, 209, 228, 248, 268, 288]],
+];
 let playTimer = null,
   elapsed = 0,
   since = 0,
   lastCue = -1,
   wakeLock,
   ambience;
-let speech,
-  speechTimeout,
-  media,
+let media,
   mediaTimeout,
   run = 0;
 
@@ -218,12 +235,6 @@ function stopSound() {
     media.onended = media.onerror = media.onwaiting = media.onplaying = media.onpause = null;
     media.pause();
     media = null;
-  }
-  clearTimeout(speechTimeout);
-  if (speech) {
-    speech.onstart = speech.onerror = speech.onend = null;
-    speech = null;
-    window.speechSynthesis?.cancel();
   }
   wakeLock?.release().catch(() => {});
   wakeLock = null;
@@ -238,23 +249,17 @@ function stopAudio() {
 const stamp = (sec) => Math.floor(sec / 60) + ':' + String(Math.floor(sec % 60)).padStart(2, '0');
 function audioView() {
   const [title, min, cues] = tracks[s.track];
-  const recorded = s.track === 0;
-  const voice = recorded || canSpeak();
+  const recording = './' + recordings[s.track][0] + '.m4a';
   return (
     '<section class="session player"><span class="eyebrow">' +
     min +
-    ' min · ' +
-    (recorded ? 'Recorded guide' : voice ? 'Device voice' : 'Timed text') +
-    '</span>' +
-    '<h2>' +
+    ' min · Recorded guide</span><h2>' +
     t(title) +
     '</h2>' +
-    (recorded
-      ? illustration('door') +
-        '<audio id="narration" preload="metadata" playsinline src="' +
-        recording +
-        '"></audio>'
-      : '<div class="orb" aria-hidden="true"></div>') +
+    (s.track === 0 ? illustration('door') : '<div class="orb" aria-hidden="true"></div>') +
+    '<audio id="narration" preload="metadata" playsinline src="' +
+    recording +
+    '"></audio>' +
     '<p id="cue">' +
     t(cues[0]) +
     '</p>' +
@@ -265,7 +270,7 @@ function audioView() {
     min +
     ':00</small><small id="nextCue">Pauses between prompts</small></div>' +
     '<div class="cluster center playControls">' +
-    button(voice ? 'Play' : 'Start text', toggleAudio, 'primary') +
+    button('Play', toggleAudio, 'primary') +
     button('Restart', () => {
       stopAudio();
       toggleAudio();
@@ -273,27 +278,12 @@ function audioView() {
     button('Finish', () => advance('finish')) +
     '</div>' +
     '<div class="cluster center soundOptions">' +
-    (voice ? '<label><input type="checkbox" id="voice" checked> Narration</label>' : '') +
+    '<label><input type="checkbox" id="voice" checked> Narration</label>' +
     (window.AudioContext ? '<label><input type="checkbox" id="wind"> Soft wind</label>' : '') +
-    '</div><p id="status" role="status">' +
-    (voice
-      ? ''
-      : 'This browser has no speech service. You can still listen to the recorded door guide.') +
-    '</p>' +
-    '<div id="soundHelp" ' +
-    (voice ? 'hidden' : '') +
-    '>' +
-    (recorded
-      ? '<a href="' + recording + '" target="_blank" rel="noopener">Open audio directly ↗</a>'
-      : button(
-          'Play the recorded door guide',
-          () => {
-            start('audio', { track: 0 });
-            toggleAudio();
-          },
-          'plain',
-        )) +
-    '</div>' +
+    '</div><p id="status" role="status"></p>' +
+    '<div id="soundHelp" hidden><a href="' +
+    recording +
+    '" target="_blank" rel="noopener">Open audio directly ↗</a></div>' +
     '<small>Keep this screen open during the guide.</small>' +
     group(
       'About this guide',
@@ -302,7 +292,7 @@ function audioView() {
         [null, ['T', '19'], null, null, ['T', '6, 19'], ['T', '58–61'], ['A', '99'], ['A', '99, 101']][
           s.track
         ],
-      ) + (recorded ? '<p>Allowing’s English script, read by a generated voice.</p>' : ''),
+      ) + '<p>Allowing’s English script, read by a generated voice.</p>',
     ) +
     '</section>'
   );
@@ -348,49 +338,6 @@ function playbackError(message) {
   $('#status').textContent = message;
   $('#soundHelp').hidden = false;
 }
-// Never cancel an unrelated utterance on navigation. Retain each utterance
-// until the browser acknowledges it, including on mobile WebKit.
-function speakCue(text) {
-  const failed = () =>
-    playbackError(
-      'Your device voice didn’t start. Check media volume and silent mode, then retry or turn off narration to read along.',
-    );
-  try {
-    const synth = window.speechSynthesis;
-    if (synth.paused) synth.resume();
-    const msg = new SpeechSynthesisUtterance(text);
-    const english = synth.getVoices().filter((v) => /^en([-_]|$)/i.test(v.lang));
-    const preferred =
-      english.find((v) => v.default && v.localService) ||
-      english.find((v) => v.localService) ||
-      english.find((v) => v.default) ||
-      english[0];
-    if (preferred) msg.voice = preferred;
-    msg.lang = preferred?.lang.replace('_', '-') || 'en-US';
-    msg.rate = 0.9;
-    msg.volume = 1;
-    speech = msg;
-    const active = () => speech === msg && playTimer !== null;
-    msg.onstart = () => {
-      if (active()) clearTimeout(speechTimeout);
-    };
-    msg.onend = () => {
-      if (active()) {
-        clearTimeout(speechTimeout);
-        speech = null;
-      }
-    };
-    msg.onerror = () => {
-      if (active()) failed();
-    };
-    speechTimeout = setTimeout(() => {
-      if (active() && !synth.speaking) failed();
-    }, 5000);
-    synth.speak(msg);
-  } catch {
-    failed();
-  }
-}
 function toggleAudio() {
   if (playTimer !== null) {
     pauseGuide();
@@ -399,15 +346,12 @@ function toggleAudio() {
   const session = ++run;
   const [, min, cues] = tracks[s.track],
     duration = min * 60;
-  const times = s.track === 0 ? doorTimes : cues.map((_, i) => (duration * i) / cues.length);
-  const narrated = $('#voice')?.checked;
-  const file = narrated && $('#narration');
+  const times = recordings[s.track][1];
+  const file = $('#voice').checked ? $('#narration') : null;
   const valid = () => session === run;
   const status = $('#status');
-  if ($('#voice')) {
-    status.textContent = '';
-    $('#soundHelp').hidden = true;
-  }
+  status.textContent = '';
+  $('#soundHelp').hidden = true;
   if (elapsed >= duration) elapsed = 0;
   since = performance.now();
   function tick() {
@@ -425,11 +369,10 @@ function toggleAudio() {
     if (i === lastCue) return;
     lastCue = i;
     $('#cue').textContent = t(cues[i]);
-    if (narrated && !file) speakCue(t(cues[i]));
   }
   playTimer = setInterval(tick, 250);
   setControls('Pause');
-  // Begin the recording or first spoken cue inside the original tap.
+  // Start playback inside the original tap for mobile browsers.
   if (file) {
     media = file;
     const fail = () => {

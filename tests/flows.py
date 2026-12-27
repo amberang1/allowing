@@ -7,6 +7,26 @@ from threading import Thread
 
 
 class QuietHandler(SimpleHTTPRequestHandler):
+    def do_GET(self):
+        # Support the byte ranges used when browsers seek within a recording.
+        path = Path(self.translate_path(self.path))
+        try:
+            if path.suffix != ".m4a" or not path.is_file() or not self.headers.get("Range", "").startswith("bytes="):
+                return super().do_GET()
+            data = path.read_bytes()
+            start, _, end = self.headers["Range"][6:].partition("-")
+            left, right = int(start or 0), min(int(end or len(data)-1), len(data)-1)
+            self.send_response(206)
+            self.send_header("Content-Type", "audio/mp4")
+            self.send_header("Accept-Ranges", "bytes")
+            self.send_header("Content-Range", f"bytes {left}-{right}/{len(data)}")
+            self.send_header("Content-Length", str(right-left+1))
+            self.end_headers()
+            self.wfile.write(data[left:right+1])
+        except (ConnectionResetError, BrokenPipeError):
+            # Navigation can cancel the browser's metadata preload.
+            pass
+
     def log_message(self, *args):
         pass
 
@@ -302,31 +322,48 @@ with sync_playwright() as pw:
     text("Retry")
     p.wait_for_function("media?.currentTime > .1")
     print("Door exercise and real recording with pause, restart, cues, errors and retry OK")
-    launch("listen")
-    p.evaluate("""()=>{
-      Object.defineProperty(window,'speechSynthesis',{value:{
-        speak(msg){msg.onerror({error:'voice-unavailable'})},
-        getVoices:()=>[],cancel(){}
-      }})
-      Object.defineProperty(window,'SpeechSynthesisUtterance',{value:class {}})
-      start('audio',{track:1});toggleAudio()
+    p.add_init_script("""for(const api of ['speechSynthesis','SpeechSynthesisUtterance']){
+       Object.defineProperty(window,api,{value:undefined})
     }""")
-    assert p.evaluate("!playTimer && !$('#soundHelp').hidden && !$('#voice').disabled")
-    text("Play the recorded door guide")
-    p.wait_for_function("media?.currentTime > .1")
     launch("listen")
-    p.evaluate("""()=>{
-      Object.defineProperty(window,'speechSynthesis',{value:{
-        speak(){},getVoices:()=>[],cancel(){}
-      }})
-      Object.defineProperty(window,'SpeechSynthesisUtterance',{value:class {}})
-      start('audio',{track:2});toggleAudio()
+    names = p.evaluate("recordings.map(([id])=>id)")
+    assert len(set(names)) == 8
+    for track, name in enumerate(names):
+        launch("listen&guide=" + name)
+        path("audio")
+        assert p.evaluate("s.track") == track
+        assert p.locator("#narration").get_attribute("src") == "./" + name + ".m4a"
+        assert p.locator("#voice").is_checked()
+        assert p.evaluate("""()=>{
+          const times=recordings[s.track][1], [,min,cues]=tracks[s.track]
+          return times.length===cues.length && times[0]===0 && times.at(-1)<min*60 &&
+            times.every((t,i)=>i===0 || t>times[i-1])
+        }""")
+        text("Play")
+        p.wait_for_function("media?.currentTime > .15")
+        assert p.evaluate("Math.abs(media.duration - tracks[s.track][1]*60)<.1 && !media.muted")
+        text("Pause")
+        text("Resume")
+        p.wait_for_function("media?.currentTime > elapsed + .1")
+        p.evaluate("media.currentTime=recordings[s.track][1].at(-1)+.1")
+        p.wait_for_function("lastCue===tracks[s.track][2].length-1")
+        assert p.locator("#cue").inner_text()==p.evaluate("t(tracks[s.track][2].at(-1))")
+        p.evaluate("media.currentTime=media.duration-.35")
+        p.wait_for_function("s.page==='finish'")
+        assert p.evaluate("!media && !playTimer")
+        print("Recording passed",name)
+    launch("listen")
+    text("More guided practices")
+    assert p.evaluate("""()=>{
+        const linked=[]
+        for(let i=0;i<8;i++){
+          start('listen')
+          app.querySelectorAll('.row')[i].click()
+          linked.push(s.track)
+          if(!document.querySelector('audio'))return false
+        }
+        return new Set(linked).size===8
     }""")
-    p.wait_for_function("!playTimer && !$('#soundHelp').hidden",timeout=8500)
-    p.uncheck("#voice")
-    tap(".primary")
-    assert p.evaluate("playTimer!==null && !speech")
-    print("Unavailable and stalled device speech recovery OK")
 
     launch("listen")
     p.locator(".row").first.click()
@@ -342,32 +379,7 @@ with sync_playwright() as pw:
     p.evaluate("elapsed=120")
     p.wait_for_timeout(450)
     path("finish")
-    launch("listen")
-    print(
-        "Speech simulation",
-        p.evaluate("""async ()=>{
- let spoken=[]
- Object.defineProperty(window,'speechSynthesis',{value:{speak:u=>{if(u.lang!=='en-GB')throw Error('Wrong voice');spoken.push(u.text);u.onstart();u.onend()},
-          getVoices:()=>[{localService:true,lang:'en_GB'}],cancel(){}}})
- Object.defineProperty(window,'SpeechSynthesisUtterance',{value:class{constructor(text){this.text=text}}})
- let tick
- window.setInterval=fn=>{tick=fn;return 1}
- let count=0
-  for(let i=1;i<tracks.length;i++){
-   spoken=[]
-   const [,min,cues]=tracks[i]
-   if(cues.some(q=>!t(q)))throw Error('Missing cue')
-   start('audio',{track:i});toggleAudio()
-   for(let j=1;j<cues.length;j++){elapsed=(j+.1)*min*60/cues.length;tick()}
-   if(JSON.stringify(spoken)!==JSON.stringify(cues.map(t)))throw Error('Cue mismatch')
-   count+=spoken.length
-   elapsed=min*60;tick()
-   if(s.page!=='finish'||playTimer)throw Error('Timer did not stop')
-  }
- return count
- }"""),
-    )
     assert not errors, errors
-    print("Audio controls, timer + all simulated speech sequences OK")
+    print("Audio controls, silent timer and all recordings OK")
     b.close()
 server.shutdown()

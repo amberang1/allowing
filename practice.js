@@ -1216,8 +1216,13 @@ function init() {
         : 'library',
     start: Object.hasOwn(views, page) ? null : page,
   };
-  if (page === 'listen' && params.get('guide') === 'door')
-    Object.assign(s, { page: 'audio', track: 0, start: 'audio' });
+  if (page === 'listen') {
+    const guide = params.get('guide');
+    const track = recordings.findIndex(
+      ([name]) => name === (guide === 'door' ? 'open-the-door' : guide),
+    );
+    if (track >= 0) Object.assign(s, { page: 'audio', track, start: 'audio' });
+  }
   if (page === 'goal' && Object.hasOwn(examples, example)) s.focus = examples[example];
   history.replaceState({ id: sessionId, level: 0 }, '');
   render();
