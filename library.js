@@ -1,25 +1,35 @@
 // English and Simplified Chinese live together so each prompt has a matching translation.
 const steps = [
-  'Choose freedom. Would I choose inner freedom over getting approval, control or security?|选择自由。比起得到认可、掌控或安全感，我是否更想要内在的自由？',
+  'Choose freedom. Would I choose inner freedom over the urge to win approval, take control or feel secure?|选择自由。比起追求认可、掌控或安全感，我是否更想要内在的自由？',
   'Decide that you can let go and be free.|决定自己可以放下，获得自由。',
   'Trace the feeling to a want. Can I let go of wanting approval, control or security?|从感受找到背后的渴求。我能否放下对认可、掌控或安全感的渴求？',
   'Keep releasing as wants arise, on your own and with others.|持续释放。无论独处还是与人相处，渴求出现时就练习放下。',
   'If stuck, release wanting to control or change the stuckness.|卡住时，放下想要掌控或改变这份卡住感的渴求。',
-  'Notice any gains. Do you feel lighter, happier or more able to act?|留意收获。你有没有感到更轻松、更愉快或更有行动力？',
+  'Continue releasing. Let go of the feeling that’s here now, even after a shift. Notice whether you feel lighter or happier, and repeat if you wish.|持续释放。即使已有变化，也可以放下当下的感受，看看是否更轻松、更快乐。愿意的话，可以继续。',
 ];
 const stepNote =
-  'Lester Levenson developed the Six Steps. The Sedona workbook includes a fourth want, separation. Allowing uses the three wants emphasised in Larry Crane’s Release Technique and turns the final step into a check-in.|六步法由莱斯特·利文森提出。塞多纳课程手册还列出第四种渴求，即想要分离。Allowing 采用拉里·克兰的释放技巧中强调的三种渴求，并将最后一步改为观察变化。';
-
+  'This adaptation follows the three wants in Crane’s Six Steps. The Sedona workbook also lists separation. In this version, step six invites you to continue without requiring a particular result.|这里采用克兰课程六步法中的三种渴求。塞多纳手册还列出分离。第六步邀请你继续释放，不要求达到某种结果。';
 const feelings = [
-  'Numb|麻木',
-  'Sad|难过',
-  'Afraid|害怕',
-  'Craving|渴望',
-  'Angry|生气',
-  'Defensive|防备',
-  'Willing|愿意',
-  'Open|接纳',
-  'Peaceful|平静',
+  'Apathy|冷漠',
+  'Grief|悲伤',
+  'Fear|恐惧',
+  'Lust / craving|强烈渴望',
+  'Anger|愤怒',
+  'Pride|骄傲',
+  'Courageousness|勇气',
+  'Acceptance|接纳',
+  'Peace|平静',
+];
+const feelingHints = [
+  'Numb or withdrawn|麻木、退缩',
+  'Sad or missing someone|伤心、思念',
+  'Hesitating or bracing|犹豫、戒备',
+  'Reaching for more|渴望得到更多',
+  'An urge to lash out|想反击',
+  'Defending your position|维护自己的立场',
+  'Ready to act|愿意行动',
+  'Letting things be|允许现状',
+  'A sense of stillness|内心安定',
 ];
 const groups = [
   [
@@ -166,10 +176,12 @@ const syllabus = [
         'quick',
       ],
       [
-        'Allowing, suppressing and expressing|允许、压抑与表达',
-        'You can hide anger, express it or feel it before choosing a response. Allowing a feeling still leaves room to speak up.|你可以隐藏愤怒、表达愤怒，也可以先感受它再选择怎样回应。允许感受之后，依然可以表达立场。',
-        'Try noticing a hot face or a tight jaw before deciding what to say.|决定说什么之前，先留意发热的脸或紧绷的下巴。',
+        'Four ways to handle a feeling|面对感受的四种方式',
+        'Crane distinguishes hiding a feeling, acting it out, distracting yourself from it and releasing your hold on it. Notice which you’re doing. You can still choose to speak up.|克兰区分四种方式：压抑、发泄、转移注意和释放。觉察自己正在做什么。你仍然可以选择表达意见。',
+        'After a difficult email, do you bottle it up, snap back, scroll to escape or pause and let go of the urge to react?|收到棘手的邮件时，你是憋着、冲动回击、刷手机逃避，还是停下放开那份冲动？',
         'quick',
+        null,
+        ['T', '32'],
       ],
       [
         'The pencil exercise|铅笔练习',
@@ -239,7 +251,7 @@ const syllabus = [
     [
       [
         'Nine emotional states|九种情绪状态',
-        'The chart groups experiences into apathy, grief, fear, lust or craving, anger, pride, courageousness, acceptance and peace. They can overlap.|情绪表分为淡漠、悲伤、恐惧、渴求、愤怒、自尊、勇气、接纳与平静。它们可以同时出现。',
+        'The chart groups experiences into apathy, grief, fear, lust or craving, anger, pride, courageousness, acceptance and peace. They can overlap.|情绪表分为冷漠、悲伤、恐惧、强烈渴望、愤怒、骄傲、勇气、接纳与平静。它们可以同时出现。',
         'You might feel afraid and willing at once. Pick a word that fits today without ranking yourself.|你可以既害怕又愿意面对。选一个贴切的词就好，无需给自己打分。',
         'chart',
       ],
@@ -417,6 +429,11 @@ function practiceCredit({ page, mode }) {
   if (
     [
       'goal',
+      'goalTask',
+      'taskFeel',
+      'taskReview',
+      'unwind',
+      'lighter',
       'behind',
       'imagine',
       'object',

@@ -69,12 +69,13 @@ const methods = [
   ['think', 'Overthinking|想太多'],
   ['either', 'Okay either way|两种结果都可以'],
 ];
-const tabs = ['home', 'explore', 'learn'];
-const tabNames = ['Practice|练习', 'Explore|探索', 'Learn|学习'];
+const tabs = ['home', 'deep', 'explore', 'learn'];
+const tabNames = ['Daily|日常', 'Go deeper|深入', 'Life|生活', 'Study|学习'];
 const fieldNames = {
   focus: 'Your focus|关注的事',
   reaction: 'Your reaction|你的反应',
   quality: 'The feeling behind your goal|目标背后的感受',
+  task: 'One action|一个行动',
   gain: 'A note for yourself|给自己的一句话',
 };
 const examples = {
@@ -132,27 +133,112 @@ const refLink = () =>
 function home() {
   return (
     '<div class="banner"><h1>' +
-    t('What’s here right now?|此刻，你有什么感受？') +
+    t('Daily practice|日常练习') +
     '</h1><p>' +
-    t('Notice what you feel. Let it be here for a moment.|停一停，让感受自然存在。') +
-    '</p></div><div class="rows">' +
-    directory.map((r) => row(r, r[0])).join('') +
-    '</div><div class="links">' +
+    t('What do you notice right now?|此刻，你觉察到什么？') +
+    '</p></div>' +
+    '<div class="rows">' +
+    directory
+      .slice(0, 2)
+      .map((r) => row(r, r[0]))
+      .join('') +
+    '</div>' +
+    '<div class="day">' +
+    [
+      ['morning', 'Morning|早晨', 'Preview the day|预想今天'],
+      ['pause', 'Daytime|白天', 'Take a pause|停一停'],
+      ['evening', 'Evening|晚上', 'Review the day|回顾今天'],
+    ]
+      .map(
+        ([id, name, sub]) =>
+          '<button data-tap="' +
+          (handlers.push(() => start(id)) - 1) +
+          '"><b>' +
+          t(name) +
+          '</b><small>' +
+          t(sub) +
+          '</small></button>',
+      )
+      .join('') +
+    '</div>' +
+    '<div class="cluster center">' +
+    launch('self', 'Self-approval|自我认可') +
+    launch('journal', 'Gains journal|收获日记') +
+    launch('stuck', 'I’m stuck|我卡住了') +
+    '</div>' +
+    '<div class="links">' +
     button('Try your first practice|第一次练习', () => start('first'), 'plain', icon('book')) +
     button('Listen to a guide|听语音引导', () => start('listen'), 'plain', icon('listen')) +
+    '</div>'
+  );
+}
+function exerciseLinks(ids) {
+  return (
+    '<div class="cluster">' +
+    ids.map((id) => launch(id, workbooks[id]?.name || methods.find(([key]) => key === id)[1])).join('') +
+    '</div>'
+  );
+}
+function deep() {
+  return (
+    intro(
+      'Deep releasing|深入释放',
+      'Work with a reaction or look for a pattern that keeps returning.|从眼前的反应开始，或探索反复出现的习惯。',
+    ) +
+    '<div class="rows">' +
+    row(directory[2], 'cap') +
+    row(
+      [
+        'wants',
+        'Release a want|释放渴求',
+        'Explore approval, control or security.|探索认可、掌控或安全感。',
+      ],
+      'guide',
+    ) +
+    row(deeper[2], 'quick') +
+    '</div>' +
+    heading('When you feel stuck|卡住时') +
+    exerciseLinks(['balance', 'think', 'pride', 'deeper', 'judgements', 'happiness']) +
+    heading('Habits to explore|探索习惯') +
+    exerciseLinks(['worry', 'analysing', 'doing']) +
+    heading('Release Technique|释放技巧') +
+    exerciseLinks(['compare', 'door', 'either', 'fast']) +
+    heading('The Sedona Method|塞多纳释放法') +
+    '<div class="cluster">' +
+    launch('first', 'Pencil exercise|铅笔练习') +
+    launch('feelings', methods[1][1]) +
+    launch('triple', methods[4][1]) +
     '</div>'
   );
 }
 function explore() {
   return (
     intro(
-      'Explore|探索',
-      'Start with a situation or choose a practice you know.|从生活中的一件事开始，或选择熟悉的练习。',
+      'Life situations|生活情境',
+      'Choose something you’re dealing with today.|选择今天想面对的一件事。',
     ) +
     '<div class="rows">' +
-    deeper.map((r) => row(r)).join('') +
+    row(deeper[0], 'guide') +
+    row(
+      [
+        'conversation',
+        'Before or after a conversation|对话前后',
+        'Work through a difficult interaction.|回顾或预想一次不容易的交流。',
+      ],
+      'cap',
+    ) +
+    row(
+      [
+        'tasks',
+        'Things I have to do|非做不可的事',
+        'Notice the pressure behind a task.|觉察任务背后的压力。',
+      ],
+      'stuck',
+    ) +
     '</div>' +
-    heading('By situation|按情境选择') +
+    heading('Money|金钱') +
+    exerciseLinks(['payment', 'receiving']) +
+    heading('More situations|更多情境') +
     groups
       .map(([title, items]) =>
         group(
@@ -165,30 +251,126 @@ function explore() {
         ),
       )
       .join('') +
-    heading('Release Technique|释放技巧') +
+    heading('Relationships with yourself and others|与自己和他人相处') +
     '<div class="cluster">' +
-    methods
-      .filter(([page]) => !['feelings', 'triple', 'love'].includes(page))
-      .map(([page, label]) => launch(page, label))
-      .join('') +
-    '</div>' +
-    heading('The Sedona Method|塞多纳释放法') +
-    '<div class="cluster">' +
-    launch('first', 'Pencil exercise|铅笔练习') +
-    methods
-      .filter(([page]) => ['feelings', 'triple'].includes(page))
-      .map(([page, label]) => launch(page, label))
-      .join('') +
-    '</div>' +
-    heading('More from Allowing|更多 Allowing 练习') +
-    '<div class="cluster">' +
+    launch('self', 'Self-approval|自我认可') +
     launch('love', 'Exploring love|探索爱') +
-    launch('listen', 'Audio guides|语音引导') +
     '</div>'
   );
 }
-function credit(key) {
-  return '<small class="credit">' + t(sourceLabels[key]) + '</small>';
+function workbookSources() {
+  return group(
+    'Workbook page guide|课程手册页码索引',
+    '<p>' +
+      t(
+        'Larry Crane’s two workbooks are the main sources for these exercises. Page numbers count from each PDF cover. Exercises use original wording and optional stopping points. The payment exercise adapts cheque writing to transfers. Receiving money is an Allowing exercise.|这些练习主要参考拉里·克兰的两本课程手册。页码从各份 PDF 封面算起。练习以自己的话改写，可随时停下。支票练习扩展到转账。收款练习由 Allowing 编写。',
+      ) +
+      '</p>' +
+      Object.entries(books)
+        .map(
+          ([code, title]) =>
+            '<h3>' +
+            t(title) +
+            '</h3>' +
+            (code === 'T'
+              ? [
+                  ['6, 19', 'Overthinking and self-approval|反复思考与自我认可', 'think'],
+                  ['20–32', 'AGFLAP–CAP and the four responses|情绪表与四种回应', 'chart'],
+                  ['33–34', 'Gains and benefits|收获与益处', 'journal'],
+                  ['36–46', 'The three wants and Six Steps|三种渴求与六步法', 'six'],
+                  ['50–55', 'Attachment and aversion|执着与抗拒', 'topic'],
+                  ['58–61', 'Goal statement and chart|目标陈述与记录', 'goal'],
+                  ['62', 'Daytime pause|日间停顿', 'pause'],
+                  ['63–69', 'Worrying, thinking and doing|担心、思考与行动', 'worry'],
+                  ['70–72', 'Pride|骄傲', 'pride'],
+                  ['73', 'Digging deeper|深入探索', 'deeper'],
+                  ['74', 'Good and bad|好与坏', 'judgements'],
+                  ['75', 'Check Exercise|支票练习', 'payment'],
+                  ['91', 'Happiness|快乐', 'happiness'],
+                ]
+              : [
+                  ['40–47', 'Goals and action list|目标与行动清单', 'goal'],
+                  ['72–73', 'Releasing stuckness|释放卡住感', 'balance'],
+                  ['97', 'The Six Steps|六步法', 'six'],
+                  ['99', 'Morning preview|清晨预习', 'morning'],
+                  ['100', 'Things I have to do|非做不可的事', 'tasks'],
+                  ['101', 'Daily review|每日回顾', 'evening'],
+                  ['102–103', 'Relationship clean-up|梳理人际互动', 'conversation'],
+                  ['104', 'Fast Steps to Freedom|通往自由的捷径', 'fast'],
+                  ['106–108', 'Gains journal|收获日记', 'journal'],
+                ]
+            )
+              .map(([pages, label, id]) =>
+                button(label, () => start(id), 'plain', '<span class="pageRef">' + pages + '</span>'),
+              )
+              .join(''),
+        )
+        .join(''),
+  );
+}
+function journal() {
+  return section(
+    'Gains journal|收获日记',
+    '<p>' +
+      t(
+        'Keep a dated example of what changed in how you felt, acted or related to someone. Save a note here only if you wish. Anyone using this browser profile can read it.|用日期记录感受、行动或人际互动的变化。可以选择是否保存笔记。使用此浏览器的人都可以看到已保存的内容。',
+      ) +
+      '</p>' +
+      gainForm() +
+      button('Save note on this device|在本机保存笔记', () => saveItem('gain'), 'primary') +
+      '<p role="status" id="status"></p>' +
+      button('Read saved notes|查看已存笔记', () => goTo('saved', { gainsOnly: true }), 'plain') +
+      '<small class="credit">' +
+      bookRef('A', '106–108') +
+      '</small>',
+  );
+}
+function gainForm() {
+  return (
+    '<label for="category">' +
+    t('Type of gain|收获类别') +
+    '</label><select id="category">' +
+    gainTypes
+      .map(
+        (name, i) =>
+          '<option value="' +
+          i +
+          '"' +
+          (i === (s.category || 0) ? ' selected' : '') +
+          '>' +
+          t(name) +
+          '</option>',
+      )
+      .join('') +
+    '</select>' +
+    field('gain')
+  );
+}
+function renderLog() {
+  if (!s.log?.length) return '';
+  return group(
+    'Review this session|查看本次记录',
+    '<p>' +
+      t('These rows stay in this session only.|这些记录只保留在本次练习中。') +
+      '</p>' +
+      s.log
+        .map(
+          (item) =>
+            '<div class="note"><small>' +
+            t(item.label) +
+            '</small><p>' +
+            esc(item.value || '—') +
+            '</p>' +
+            t(item.result) +
+            '</div>',
+        )
+        .join(''),
+  );
+}
+function credit(key, ref) {
+  return (
+    '<small class="credit">' + t(sourceLabels[key]) + (ref ? ' · ' + bookRef(...ref) : '') + '</small>'
+  );
 }
 function references() {
   return group(
@@ -218,7 +400,7 @@ function references() {
 function learn() {
   return (
     intro(
-      'Learn|学习',
+      'Study|学习',
       'A short explanation, an everyday example and a chance to try it.|简单说明、日常例子，再亲自试一试。',
     ) +
     '<div class="cluster">' +
@@ -236,6 +418,7 @@ function learn() {
         ),
       )
       .join('') +
+    workbookSources() +
     references() +
     group(
       'About Allowing|关于 Allowing',
@@ -266,7 +449,17 @@ function lesson() {
   const [title, body, example, to, art] = lessons[s.i];
   return section(
     title,
-    credit(lessonCredit(lessons[s.i])) +
+    credit(
+      to === 'fast' ? 'lester' : lessons[s.i][5] ? 'guide' : lessonCredit(lessons[s.i]),
+      lessons[s.i][5] ||
+        (art === 'steps'
+          ? ['T', '42–46']
+          : to === 'chart'
+            ? ['T', '20–31']
+            : ['self', 'approval', 'control', 'security', 'compare', 'picker'].includes(to)
+              ? ['T', to === 'self' ? '19' : '36–46']
+              : null),
+    ) +
       (art && art !== 'steps' ? illustration(art) : '') +
       '<p>' +
       t(body) +
@@ -280,13 +473,22 @@ function lesson() {
 }
 function chart() {
   return section(
-    'Find a feeling|找一找感受',
+    'AGFLAP–CAP',
     '<p>' +
-      t('Pick the closest word or keep it unnamed.|选一个最贴近的词，也可以不命名。') +
-      '</p><div class="cluster">' +
+      t(
+        'Choose a state by the feeling or action you recognise. The first six initials form AGFLAP. The final three form CAP. Several may fit.|从感受或行动选一个相近的状态。前六种英文首字母为 AGFLAP，后三种为 CAP。可能不止一种符合。',
+      ) +
+      '</p><small>' +
+      bookRef('T', '20–31') +
+      '</small><div class="scale">' +
       feelings
         .map((name, mood) =>
-          button(name, () => (s.start ? goTo('allow', { mood, want: null }) : start('allow', { mood }))),
+          button(
+            name,
+            () => (s.start ? goTo('allow', { mood, want: null }) : start('allow', { mood })),
+            'scaleRow',
+            '<span>' + t(feelingHints[mood]) + '</span>',
+          ),
         )
         .join('') +
       '</div><p>' +
@@ -314,6 +516,7 @@ function field(key) {
 function practiceHint(v) {
   const essential =
     v.field ||
+    v.reference ||
     [
       'first',
       'door',
@@ -328,10 +531,13 @@ function practiceHint(v) {
       'block',
       'finish',
       'think',
+      'lighter',
+      'unwind',
       'welcome1',
       'welcome2',
       'welcome3',
     ].includes(s.page);
+  if (simple && s.page === 'worksheet' && s.book !== 'fast') return '';
   if (simple && !essential) return '';
   if (!essential && ['crane', 'lester', 'guide'].includes(practiceCredit(s))) {
     return (
@@ -346,8 +552,15 @@ function practiceHint(v) {
 }
 function practice() {
   const v = plan(s);
+  const resume = s.page === 'worksheet' ? { next: 'bookReturn' } : {};
+  const previousPrompt =
+    s.next === 'bookReturn' && s.book && !s.reaction?.trim()
+      ? t(workbooks[s.book].prompts[s.prompt][0])
+      : null;
   const showFocus = [
+    previousPrompt,
     s.focus,
+    v.field === 'task' ? null : s.task,
     v.field === 'quality' ? null : s.quality,
     v.field === 'reaction' ? null : s.reaction,
     s.mood != null ? t(feelings[s.mood]) : '',
@@ -369,7 +582,9 @@ function practice() {
     t(v.tag) +
     (v.count ? ' · ' + v.count + ' / 4' : '') +
     '</span>' +
-    credit(practiceCredit(s)) +
+    (simple && s.page !== 'finish'
+      ? ''
+      : credit(v.credit || practiceCredit(s), v.reference || practiceRefs[s.page])) +
     (context ? '<div class="focus">' + context + '</div>' : '') +
     (v.orb ? '<div class="orb"></div>' : '') +
     '<h2>' +
@@ -377,7 +592,8 @@ function practice() {
     '</h2>' +
     (v.image ? illustration(v.image) : '') +
     practiceHint(v) +
-    (v.field ? field(v.field) : '') +
+    (v.field === 'gain' ? gainForm() : v.field ? field(v.field) : '') +
+    (v.showLog ? renderLog() : '') +
     save +
     '<div id="status" role="status"></div>' +
     '<div class="answers">' +
@@ -394,10 +610,10 @@ function practice() {
     (s.page === 'finish'
       ? ''
       : '<div class="tools">' +
-        button('I need help|需要帮助', () => goTo('help'), 'plain') +
-        button('Feelings|情绪', () => goTo('chart'), 'plain') +
+        button('I need help|需要帮助', () => goTo('help', resume), 'plain') +
+        button('Feelings|情绪', () => goTo('chart', resume), 'plain') +
         button('Six Steps|六步法', () => goTo('six'), 'plain') +
-        button('CAP', () => goTo('cap', { fromCap: false, want: null }), 'plain') +
+        button('CAP', () => goTo('cap', { ...resume, fromCap: false, want: null }), 'plain') +
         '</div>')
   );
 }
@@ -451,8 +667,18 @@ function saveItem(key) {
   }
   try {
     const list = readItems();
-    if (!list.some((x) => x.key === key && x.value === value)) {
-      list.unshift({ key, value, date: Date.now(), start: s.start, i: s.i });
+    const category = key === 'gain' ? s.category || 0 : undefined;
+    if (
+      !list.some(
+        (x) =>
+          x.key === key &&
+          x.value === value &&
+          (key === 'focus' ||
+            ((x.category || 0) === category &&
+              new Date(x.date).toDateString() === new Date().toDateString())),
+      )
+    ) {
+      list.unshift({ key, value, category, date: Date.now(), start: s.start, i: s.i });
       localStorage.setItem(storageKey, JSON.stringify(list));
     }
     status.textContent = t(
@@ -476,10 +702,10 @@ function saved() {
   }
   return (
     intro(
-      'Saved|已保存',
+      s.gainsOnly ? 'Saved gains|已保存的收获' : 'Saved|已保存',
       'Only items you choose to save are kept in this browser. Others using this profile can read them. Clearing site data removes them.|仅在本浏览器保留你选择保存的内容。使用此浏览器的人也可以看到。清除网站数据会移除这些内容。',
     ) +
-    ['focus', 'gain']
+    (s.gainsOnly ? ['gain'] : ['focus', 'gain'])
       .map(
         (key) =>
           heading(key === 'focus' ? 'Saved focuses|保存的主题' : 'Gains journal|收获日记') +
@@ -492,7 +718,9 @@ function saved() {
                   ? '<button class="plain" data-tap="' +
                     (handlers.push(() =>
                       start(
-                        Object.hasOwn(entryPoints, item.start) || item.start === 'focusTopic'
+                        Object.hasOwn(entryPoints, item.start) ||
+                          Object.hasOwn(workbooks, item.start) ||
+                          item.start === 'focusTopic'
                           ? item.start
                           : 'guide',
                         { focus: item.value, i: item.i },
@@ -502,7 +730,11 @@ function saved() {
                     '">' +
                     esc(item.value) +
                     '</button>'
-                  : '<p>' + esc(item.value) + '</p>') +
+                  : '<small>' +
+                    t(gainTypes[item.category] || gainTypes[0]) +
+                    '</small><p>' +
+                    esc(item.value) +
+                    '</p>') +
                 '<div class="line"><small>' +
                 esc(new Date(item.date).toLocaleDateString(language)) +
                 '</small>' +
@@ -514,7 +746,13 @@ function saved() {
                       localStorage.setItem(
                         storageKey,
                         JSON.stringify(
-                          readItems().filter((x) => x.date !== item.date || x.value !== item.value),
+                          readItems().filter(
+                            (x) =>
+                              x.date !== item.date ||
+                              x.value !== item.value ||
+                              x.key !== item.key ||
+                              x.category !== item.category,
+                          ),
                         ),
                       );
                       render();
@@ -540,6 +778,8 @@ function saved() {
 }
 const views = {
   home,
+  deep,
+  journal,
   explore,
   learn,
   lesson,
@@ -551,7 +791,7 @@ const views = {
   six: () =>
     section(
       'Six Steps|释放六步法',
-      credit('lester') +
+      credit('lester', ['T', '42–46']) +
         '<p>' +
         t(stepNote) +
         '</p>' +
@@ -560,6 +800,11 @@ const views = {
           s.start ? 'Return to practice|返回练习' : 'Try it now|现在试试',
           s.start ? back : () => start('wants'),
           'primary',
+        ) +
+        button(
+          'Practise Step 6|练习第六步',
+          () => (s.start ? goTo('lighter', { next: null, fromCap: false }) : start('lighter')),
+          'plain',
         ),
     ),
 };
@@ -622,13 +867,13 @@ function move(nextState, reset = false) {
   history[reset ? 'replaceState' : 'pushState'](
     { id: sessionId, level: stack.length },
     '',
-    s.page === 'explore' || s.page === 'learn' ? '?practice=' + s.page : './',
+    tabs.includes(s.page) && s.page !== 'home' ? '?practice=' + s.page : './',
   );
   render();
 }
 function start(page, extra = {}) {
   if (Object.hasOwn(wants, page)) return start('wanting', { want: page });
-  const reading = ['listen', 'chart'].includes(page) || tabs.includes(page);
+  const reading = Object.hasOwn(views, page);
   move({
     page,
     start: reading ? null : page,
@@ -640,8 +885,14 @@ function goTo(page, patch = {}) {
   move({ ...s, page, ...patch });
 }
 function advance(page, patch = {}) {
+  if (page === 'unwind' && s.page === 'unwind' && patch.unwind === s.unwind) {
+    s.repeat = (s.repeat || 0) + 1;
+    render();
+    return;
+  }
   if (page === 'home') return move({ page: 'home', tab: 'home' }, true);
-  if (page === s.page && ['moreRelease', 'lessCriticism', 'moreApproval'].includes(page)) {
+  if (page === 'finish') patch = { next: null, fromCap: false, ...patch };
+  if (page === s.page && ['moreRelease', 'lessCriticism', 'moreApproval', 'lighter'].includes(page)) {
     s.repeat = (s.repeat || 0) + 1;
     render();
     return;
@@ -660,6 +911,8 @@ function advance(page, patch = {}) {
       mood: null,
     });
   }
+  if (page === 'bookReturn' || page === 'objectAgain' || page === 'taskReview')
+    patch = { want: null, mood: null, next: null, ...patch };
   if (page === s.next) patch = { next: null, want: null, mood: null, ...patch };
   if (['picker', 'notice', 'allow', 'cap'].includes(page)) patch = { want: null, ...patch };
   goTo(page, patch);
@@ -679,6 +932,7 @@ window.addEventListener('popstate', (e) => {
   window.scrollTo(0, s.scroll || 0);
 });
 app.addEventListener('input', (e) => {
+  if (e.target.id === 'category') s.category = Number(e.target.value);
   if (e.target.id === 'entry') s[e.target.dataset.key] = e.target.value;
 });
 app.addEventListener('click', (e) => {
@@ -701,6 +955,9 @@ document.querySelectorAll('nav a,.brand').forEach((el) =>
 function init() {
   const params = new URLSearchParams(location.search);
   const aliases = {
+    daily: 'home',
+    life: 'explore',
+    study: 'learn',
     welcoming: 'quick',
     topics: 'topic',
     goals: 'goal',
@@ -713,6 +970,9 @@ function init() {
     : [
           ...tabs,
           ...Object.keys(entryPoints),
+          ...Object.keys(workbooks),
+          'journal',
+          'lighter',
           'quick',
           'cap',
           'door',
@@ -731,7 +991,26 @@ function init() {
   const example = params.get('example');
   s = {
     page,
-    tab: tabs.includes(page) ? page : 'home',
+    tab: tabs.includes(page)
+      ? page
+      : ['tasks', 'conversation', 'payment', 'receiving', 'goal', 'love'].includes(page)
+        ? 'explore'
+        : ['chart', 'six', 'first'].includes(page)
+          ? 'learn'
+          : [
+                'pause',
+                'morning',
+                'evening',
+                'guide',
+                'quick',
+                'self',
+                'journal',
+                'listen',
+                'saved',
+                'stuck',
+              ].includes(page)
+            ? 'home'
+            : 'deep',
     start: Object.hasOwn(views, page) ? null : page,
   };
   if (page === 'goal' && Object.hasOwn(examples, example)) s.focus = translate(examples[example]);

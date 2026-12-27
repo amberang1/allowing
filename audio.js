@@ -33,6 +33,8 @@ const arrive = [
 const fromState = [
   'Bring the situation back to mind. From here, notice which wants are present. Skip any that do not fit.|重新想起这件事。从此刻的状态看看有哪些渴求。没有的就跳过。',
   ...Object.values(wants).flatMap((w) => [w.notice, w.contrast, w.release, moreCue, w.check, w.have]),
+  'Could you release the feeling you have now and notice if you feel lighter?|你能否放下现在的感受，看看是否更轻松？',
+  moreCue,
   'Look at the situation again. How do you feel towards it now?|再次看看这件事。现在你对它有什么感受？',
   stay,
 ];
@@ -49,6 +51,11 @@ const tracks = [
       'Does your mind have the answer right now?|此刻，你的头脑有答案吗？',
       'Notice the feeling of searching for that answer.|觉察不断寻找答案的感觉。',
       'Could you let go of wanting to figure it out?|能否放下非要想明白的渴求？',
+      moreCue,
+      'Could you release the need to know what to do?|能否放下非要知道该怎么办的渴求？',
+      'Could you let go of needing the answer now?|能否放下现在就要知道答案的渴求？',
+      'For a moment, could you let go of needing to know anything?|这一刻，能否放下非要知道些什么的渴求？',
+      'Could you let go of the urge to keep thinking?|能否放下继续想下去的冲动？',
       moreCue,
       'Bring up the question again. Are you still reaching for an answer?|再想起那个问题。你还在急于寻找答案吗？',
       releaseWant,
@@ -93,12 +100,13 @@ const tracks = [
     15,
     [
       settle,
-      'Choose one goal. Say it to yourself.|选一个目标。在心里对自己说一遍。',
+      'Describe one believable goal in the present. Focus on the result.|用现在时描述一个你觉得可能实现的目标。专注于结果。',
       'What would having it give you?|拥有它会带给你什么？',
       'And how would you feel then?|那时，你会有什么感受？',
       'Picture an ordinary day with your goal already realised.|想象目标已经实现后的一个平常日子。',
       'How would you sit? How would you feel?|你会怎样坐着？会是什么感觉？',
       'Hold that experience in mind now.|此刻，体会这份拥有的感觉。',
+      'Read your goal again. What feeling comes up right now?|再读一遍目标。此刻有什么感受？',
       'What objection comes up, if any?|有什么顾虑浮现吗？',
       releaseWant,
       moreCue,
@@ -109,8 +117,52 @@ const tracks = [
       ...[...outcomes, ...goalQuestions].flatMap((q) => [q, releaseWant]),
       'Come back to the experience of already having your goal.|回到已经拥有目标的体验中。',
       'See it, hear it, feel it. What is it like to have it now?|看一看，听一听，感受一下。现在拥有它是什么感觉？',
+      'Consider one action towards the goal. How does it feel to do it?|想一个接近目标的行动。做这件事感觉如何？',
+      releaseWant,
+      'Could you release how you feel right now, even if you already feel good?|即使已经感觉不错，你能否放下此刻的感受？',
+      moreCue,
       stay,
       endCue,
+    ],
+  ],
+  [
+    'Morning preview|清晨预习',
+    3,
+    [
+      settle,
+      'What feeling did you wake up with today?|今天醒来时有什么感受？',
+      'Notice the first thought that goes with it.|觉察伴随它出现的第一个念头。',
+      releaseWant,
+      moreCue,
+      'Picture one moment coming up today. Perhaps a meeting or a task.|想象今天即将发生的一个片段。也许是开会，或做一项任务。',
+      'Is there any resistance to that moment? Could you let it go?|你对那个时刻有什么抗拒吗？能否放下一点？',
+      'Are you wanting approval, wanting control, or wanting to feel safe?|你想得到认可、掌控局面，还是获得安全感？',
+      'Could you release that want and see what it feels like to have enough now?|能否放下那份渴求，体会此刻已经足够的感觉？',
+      'Imagine the same moment again. How does it feel now?|再次想象那个片段。现在感觉如何？',
+      'Choose a moment today to stop and notice what you feel.|选一个今天可以停下来觉察感受的时刻。',
+      endCue,
+    ],
+  ],
+  [
+    'Evening review|晚间回顾',
+    5,
+    [
+      settle,
+      'Let the last few hours come to mind, as if you were watching from a little distance.|稍微退后一点，像旁观者一样回望过去几个小时。',
+      'Which moment still has your attention?|哪个片段还牵动着你？',
+      'Is there anything unsaid or unfinished?|有没有没说出口的话或没做完的事？',
+      'Pause. Is there anything you can learn from that moment?|停一下。那个时刻有什么值得你学习的地方？',
+      'Were you wanting someone’s approval? Could you let go of that want?|你是否想得到某个人的认可？能否放下这份渴求？',
+      'Was there something you wanted to control? Could you release that urge?|你想掌控什么吗？能否放下那份冲动？',
+      'Were you seeking a guarantee? Could you let go of wanting certainty for a moment?|你是否在寻求保证？能否暂时放下对确定感的渴求？',
+      moreCue,
+      'Return to that moment. Is there anything else you notice now?|回到那个片段。现在还觉察到什么？',
+      releaseWant,
+      'Could you release what you feel now, and notice whether you feel any lighter?|能否放下此刻的感受，看看是否轻松了一些？',
+      'What would you like to notice sooner tomorrow?|明天你希望早点觉察到什么？',
+      'Notice any small change worth remembering.|留意有没有值得记下的细小变化。',
+      stay,
+      'Let the review end here. Return your attention to the room when you’re ready.|今天的回顾就到这里。准备好时，把注意力带回周围。',
     ],
   ],
 ];
@@ -160,7 +212,12 @@ function audioView() {
     min +
     t(' min| 分钟') +
     '</span>' +
-    credit('guide') +
+    credit(
+      'guide',
+      [null, ['T', '19'], null, null, ['T', '6, 19'], ['T', '58–61'], ['A', '99'], ['A', '99, 101']][
+        s.track
+      ],
+    ) +
     '<h2>' +
     t(title) +
     '</h2><div class="orb"></div><p id="cue">' +

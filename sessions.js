@@ -52,7 +52,7 @@ const pairs = [
   [
     'What do you dislike about this?|你不喜欢它的什么？',
     'Is there anything you like about it?|其中有你喜欢的部分吗？',
-    'What if it stayed for a while?|如果它再持续一阵子呢？',
+    'What comes up if you imagine this always being here?|想象它一直存在，你有什么反应？',
     'Could you loosen the need to push it away?|能否松开一点非要把它推开的需要？',
   ],
   [
@@ -106,8 +106,8 @@ const entryPoints = {
   ],
   goal: [
     'Goals · 1 / 6|目标 · 1 / 6',
-    'What would you like to have, do or be?|你想拥有什么、做什么，或成为什么样的人？',
-    'Try “I allow myself to enjoy…” Keep your goal throughout this exercise.|试试“我允许自己享有……” 整个练习中都可以保留你的目标。',
+    'How would you describe one goal as already true?|如果一个目标已经实现，你会怎么说？',
+    'Use a short, positive sentence about yourself that feels possible now. Name the result and leave the plan for later. Try “I enjoy work that leaves my evenings free.”|用简短、正面、让自己觉得可能的现在时句子描述结果。计划留到后面再想。比如“我享受一份让我晚上有空的工作”。',
     'behind',
   ],
   topic: [
@@ -137,6 +137,8 @@ const entryPoints = {
 };
 function plan(s) {
   const { page: p, i = 0 } = s;
+  if (Object.hasOwn(workbooks, p) || ['worksheet', 'bookReturn', 'bookEnd'].includes(p))
+    return workbookView(s);
   const w = wants[s.want],
     state = capStates[s.cap],
     next = s.next || 'check';
@@ -352,6 +354,9 @@ function plan(s) {
           ['I’m still wanting|仍在渴求', 'loosen'],
           ['Explore another want|探索另一种渴求', 'picker'],
           complete,
+          ...(!s.next && !s.fromCap
+            ? [['Continue releasing · Step 6|继续释放 · 第六步', 'lighter']]
+            : []),
           ...(s.want === 'approval' ? [['Practise self-approval|练习自我认可', 'approvalCheck']] : []),
         ],
       );
@@ -405,13 +410,34 @@ function plan(s) {
           [unsure, 'thinking'],
         ],
       );
+    case 'unwind': {
+      const i = s.unwind || 0;
+      const prompts = [
+        'Could you release the need to know what to do?|能否放下非要知道该怎么办的渴求？',
+        'Could you let go of needing the answer now?|能否放下现在就要知道答案的渴求？',
+        'For this moment, could you let go of needing to know anything?|这一刻，能否放下非要知道些什么的渴求？',
+        'Could you let go of the urge to keep thinking?|能否放下继续想下去的冲动？',
+      ];
+      return view(
+        'Overthinking|反复思考',
+        s.repeat % 2 ? 'Once more. ' + prompts[i].replace('|', '|再问一次。') : prompts[i],
+        'Pause for your own answer. You can return to the practical question later.|停一下，等自己的回答。之后可以再处理实际问题。',
+        [
+          i === 3
+            ? ['Notice self-criticism|觉察自我批评', 'approvalCheck']
+            : [more, 'unwind', { unwind: i + 1 }],
+          ['Stay with this question|再问一次', 'unwind', { unwind: i }],
+          complete,
+        ],
+      );
+    }
     case 'thinking':
       return view(
         'Overthinking|想太多',
         'Could you let go of wanting to figure this out?|你能否放下非要想明白的渴求？',
         'If you fear something will go wrong when you stop thinking, allow that fear too.|如果担心停止思考就会出问题，也让那份担心在这里。',
         [
-          [yes, next],
+          [more, 'unwind', { unwind: 0 }],
           ['I need certainty|我需要确定感', 'wanting', { want: 'security' }],
           ['I need to fix it|我必须解决它', 'wanting', { want: 'control' }],
           [no, 'resist'],
@@ -677,8 +703,8 @@ function plan(s) {
     case 'object':
       return view(
         'Goals · 4 / 6|目标 · 4 / 6',
-        'What part of you says it isn’t possible?|内心有什么声音说这不可能？',
-        'Perhaps “I don’t know how”, “It’s too late” or “What would I have to give up?”|也许是“我不知道怎么做”“太迟了”或“我必须放弃什么？”',
+        'Read your goal again. What do you feel now?|再读一次目标。现在有什么感觉？',
+        'Start with the first reaction, even excitement or doubt. Work with one feeling at a time. The goal stays.|从第一个反应开始，兴奋或怀疑都可以。一次处理一种感受，保留目标。',
         [
           ['Three questions · Sedona|三个问题 · 塞多纳', 'could', { next: 'objectAgain' }],
           ['Find the want|觉察渴求', 'picker', { next: 'objectAgain' }],
@@ -687,14 +713,90 @@ function plan(s) {
         { field: 'reaction' },
       );
     case 'objectAgain':
-      return view(
-        'Goals · 4 / 6|目标 · 4 / 6',
-        'Is there another objection?|还有其他顾虑吗？',
-        'Notice what comes up when you revisit the goal.|再想起目标，留意浮现的反应。',
-        [
-          ['One more|还有一个', 'object', { reaction: '' }],
-          ['Explore both outcomes|探索两种结果', 'either', { n: 0, reaction: '' }],
+    case 'taskReview': {
+      const task = p === 'taskReview';
+      const logEntry = (result) => ({
+        log: [
+          ...(s.log || []),
+          {
+            label: task ? 'Action|行动' : 'Goal reaction|对目标的反应',
+            value: task ? [s.task, s.reaction].filter(Boolean).join(' · ') : s.reaction,
+            result,
+          },
         ],
+        reaction: '',
+        mood: null,
+        want: null,
+      });
+      return view(
+        task ? 'Action review|行动回顾' : 'Goal review|目标回顾',
+        'Did you let go? How do you feel now?|你放下了吗？现在感觉如何？',
+        'Choose the closest answer. Review any rounds here before you finish. Your responses stay in this session.|选择最接近的答案。结束前可以回看记录。回答只保留在本次练习中。',
+        [
+          [
+            'I let go and feel good|我放下了，感觉不错',
+            task ? 'taskDone' : 'goalReview',
+            logEntry('Released · feeling good|已放下 · 感觉不错'),
+          ],
+          [
+            'Some release, still uneasy|放下一些，仍不安',
+            task ? 'taskDone' : 'goalReview',
+            logEntry('Some release · still uneasy|放下一些 · 仍不安'),
+          ],
+          [
+            'No change or unsure|没变化或不确定',
+            task ? 'taskDone' : 'goalReview',
+            logEntry('Unchanged or unsure|没变化或不确定'),
+          ],
+          ['Try again with this feeling|再试一次', 'picker', { next: p }],
+        ],
+        { showLog: true, reference: task ? ['A', '47'] : ['T', '61'], credit: 'guide' },
+      );
+    }
+    case 'goalReview':
+      return view(
+        'Goal chart|目标记录',
+        'What else comes up when you read the goal?|再读一遍目标，还有什么浮现？',
+        'Add another feeling or explore your reactions to both possible outcomes.|可以再看看另一份感受，或探索对两种结果的反应。',
+        [
+          ['Another feeling|另一种感受', 'object'],
+          ['Explore both outcomes|探索两种结果', 'either', { n: 0, reaction: '' }],
+          ['Consider an action|考虑一个行动', 'goalTask'],
+        ],
+        { showLog: true, reference: ['T', '61'], credit: 'guide' },
+      );
+    case 'goalTask':
+      return view(
+        'Goal actions|目标行动',
+        'What’s one thing you could do towards this goal?|为这个目标，你可以做哪一件事？',
+        'Keep this separate from your goal. For example, “Ask about the hours before applying.”|把行动和目标分开。例如，“申请前先问清工作时间”。',
+        [[more, 'taskFeel', { reaction: '' }], finish],
+        { field: 'task', showLog: true },
+      );
+    case 'taskFeel':
+      return view(
+        'Goal actions|目标行动',
+        'How do you feel about doing that?|想到做这件事，你有什么感觉？',
+        'Notice the reaction to this specific action.|觉察对这个具体行动的反应。',
+        [
+          ['Find the want|觉察渴求', 'picker', { next: 'taskReview' }],
+          ['Work with the feeling|从感受开始', 'allow', { next: 'taskReview' }],
+          ['Review this action|回顾这个行动', 'taskReview'],
+        ],
+        { field: 'reaction', showLog: true },
+      );
+    case 'taskDone':
+      return view(
+        'Goal actions|目标行动',
+        'Is there another action to explore?|还有其他行动想探索吗？',
+        'You can leave the plan here and come back to your day.|可以暂时放下计划，回到生活中。',
+        [
+          ['Add an action|再加一个行动', 'goalTask', { task: '' }],
+          ['Return to goal|回到目标', 'holdGoal', { task: '' }],
+          finish,
+          ['Revisit this action|再看看这个行动', 'taskFeel'],
+        ],
+        { showLog: true, reference: ['A', '47'], credit: 'guide' },
       );
     case 'goalPair':
       return view(
@@ -729,7 +831,7 @@ function plan(s) {
           ['Rest with having it|停留在拥有的感觉中', 'finish'],
           ['I notice another want|还有渴求', 'picker', { next: 'holdGoal' }],
           ['Check both outcomes again|再看两种结果', 'either'],
-          ['Consider a next step|考虑下一步', 'action'],
+          ['Consider a next step|考虑下一步', 'goalTask'],
         ],
       );
 
@@ -740,13 +842,26 @@ function plan(s) {
         'There may be a practical step to take. It’s also okay to rest or come back later.|也许有一个实际可行的行动。也可以先休息，之后再回来。',
         [finish, ['I’m still pushing|我仍在用力', 'effort', { next: 'finish' }]],
       );
+    case 'lighter':
+      return view(
+        '06 · Continue releasing|06 · 继续释放',
+        s.repeat % 2
+          ? 'Do you feel any lighter? Could you let go once more?|有轻松一点吗？能否再放下一点？'
+          : 'Could you let go of the way you feel now?|能否放下此刻的感受？',
+        'Even if you already feel good, pause and see if there’s more ease. There’s no need to make anything happen.|哪怕现在感觉不错，也可以停一停，看看是否更轻松了。无需勉强。',
+        [
+          ['Release once more|再释放一次', 'lighter'],
+          ['I notice another want|我觉察到另一份渴求', 'picker', { next: 'lighter' }],
+          ['Finish and reflect|结束并回顾', 'finish'],
+        ],
+      );
     case 'check':
       return view(
         'Check in|觉察变化',
         'What’s here now?|现在有什么感受？',
         'Bring the original situation to mind again. There’s no need to reach a particular state.|再次想起原来的情境。无需达到某种特定状态。',
         [
-          ['Something shifted|有变化', 'finish'],
+          ['Something shifted · continue releasing|有变化 · 继续释放', 'lighter'],
           ['The same feeling|还是一样', 'allow'],
           ['Something else came up|有新的反应', 'notice', { want: null }],
           ['I’m trying too hard|太用力了', 'effort'],
@@ -762,9 +877,14 @@ function plan(s) {
         'You can stop here, even if nothing changed. When you return to your day, notice the next moment you find yourself holding on.|即使没有变化，也可以在这里结束。回到生活中，留意下一次紧抓的时刻。',
         [
           ['Done|完成', 'home'],
-          ['Another round|再来一轮', 'notice', { want: null, next: null, reaction: '' }],
+          [
+            'Continue releasing · Step 6|继续释放 · 第六步',
+            'lighter',
+            { next: null, want: null, fromCap: false },
+          ],
+          ['Another round|再来一轮', 'notice', { want: null, next: null, reaction: '', fromCap: false }],
         ],
-        { field: 'gain' },
+        { field: 'gain', showLog: true, credit: 'guide' },
       );
     default:
       throw Error('Unknown practice: ' + p);

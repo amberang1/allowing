@@ -83,7 +83,7 @@ with sync_playwright() as pw:
         0,
         "check",
     )
-    path(0, "finish")
+    path(0, "lighter", 0, 2, "finish")
     fill("Tired, but a little better.")
     text("Save note on this device")
     path(0, "home")
@@ -105,7 +105,7 @@ with sync_playwright() as pw:
     before = p.evaluate("history.length")
     path(0, 0, 1, "wantCheck", 0, "have", 2, "objectAgain")
     assert p.evaluate("history.length") == before + 3
-    path(1, "either", 1, "picker", 2, "wanting", 0, "contrast", 1, "have", 2, "either", 0, "without")
+    path(0, "goalReview", 1, "either", 1, "picker", 2, "wanting", 0, "contrast", 1, "have", 2, "either", 0, "without")
     assert "yet" not in p.locator("h2").inner_text()
     tap('[data-language="zh-CN"]')
     assert "暂时" not in p.locator("h2").inner_text()
@@ -205,6 +205,95 @@ with sync_playwright() as pw:
   return count
  }"""),
         )
+    launch("morning")
+    fill("quiet focus")
+    path(0, "worksheet")
+    fill(test)
+    tap('[data-language="zh-CN"]')
+    expect(test)
+    tap('[data-language="en"]')
+    path(0, "picker", 1, "wanting", 0, 1, "have", 2, "bookReturn", 2, "worksheet")
+    expect(test)
+    path(1, 1, 2, "allow", 3, "bookReturn", 0, "bookEnd", 0, "lighter", 0, 2, "finish")
+    assert "quiet focus" not in p.evaluate("JSON.stringify(localStorage)")
+    launch("evening")
+    path(1,"audio")
+    assert p.evaluate("s.track") == 7
+    launch("pause")
+    path(0,"worksheet")
+    text("CAP")
+    path(0,0,0,0,0,4,"bookReturn",0,"worksheet")
+    assert p.evaluate("s.prompt") == 1
+    launch("conversation")
+    fill("one person")
+    text("Save focus on this device")
+    path(0, 1, 1, 1, "bookEnd", 2, "worksheet")
+    assert "one person" in p.locator(".focus").inner_text()
+    tap("#saved")
+    text("one person")
+    path("conversation")
+    expect("one person")
+    launch("journal")
+    p.select_option("#category", value="3")
+    fill("I realised I could check")
+    tap('[data-language="zh-CN"]')
+    assert p.input_value("#category") == "3"
+    tap('[data-language="en"]')
+    text("Save note on this device")
+    text("Read saved notes")
+    assert p.locator(".note").count()==1
+    assert "Insight" in p.locator(".note").inner_text()
+    text("Delete")
+    assert p.locator(".note").count()==0
+    launch("think")
+    path(1,"thinking",0,"unwind",1,0,0,0,0,"approvalCheck",0,"critic",1,"esteem",0,0,"moreApproval",2,"check")
+    launch("goal")
+    fill("I work flexible hours.")
+    path(0,0,0,"object")
+    fill(test)
+    path(1,1,0,1,2,"objectAgain",0,"goalReview",2,"goalTask")
+    fill("Ask about shifts")
+    path(0,"taskFeel")
+    fill("Feeling nervous.")
+    path(0,1,0,1,2,"taskReview",0,"taskDone")
+    text("Review this session")
+    assert test in p.locator(".note").first.inner_text()
+    assert "Ask about shifts" in p.locator(".note").last.inner_text()
+    assert "Feeling nervous" not in p.evaluate("JSON.stringify(localStorage)")
+    path(0,"goalTask")
+    expect("")
+    launch("home")
+    for tab in ["deep", "explore", "learn", "home"]:
+        tap("nav a[href='" + ("?practice=" + tab if tab!="home" else "./") + "']")
+        path(tab)
+    print("New practice returns, journal, goal chart and navigation OK")
+    for lang in ["en", "zh-CN"]:
+        tap('[data-language="' + lang + '"]')
+        print(lang, p.evaluate("""()=>{
+          let count=0
+          function verify(page){
+            if(s.page!==page || document.documentElement.scrollWidth>innerWidth || (app.innerText.includes('undefined')||app.innerText.includes('|')))throw Error(page+' '+app.innerText)
+            if(!document.querySelector('h2')?.textContent)throw Error('missing title')
+            count++
+          }
+          function choose(i){app.querySelectorAll('.answers button')[i].click()}
+          for (const [id,book] of Object.entries(workbooks)){
+            for(const [title,hint] of [book.focus,...book.prompts]){
+              if([title,hint].some(x=>x.split('|').length!==2))throw Error('missing translation '+id)
+            }
+            start(id);verify(id)
+            for(let i=0;i<book.prompts.length;i++){
+              if(id==='fast'){start(id);choose(i)}else if(!i)choose(0)
+              verify('worksheet')
+              if(s.prompt!==i||app.querySelector('h2').innerText!==t(book.prompts[i][0]))throw Error(id+' '+i)
+              choose(0);verify('picker');choose(0);choose(0);choose(1);choose(2);verify('bookReturn');choose(0)
+            }
+            verify('bookEnd');choose(1);verify(book.cycle?'worksheet':id)
+          }
+          return [Object.keys(workbooks).length, count,lessons.length]
+        }"""))
+    tap('[data-language="en"]')
+
     launch("listen")
     p.locator(".row").first.click()
     if p.locator("#voice").count():

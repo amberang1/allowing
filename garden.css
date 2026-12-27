@@ -566,3 +566,130 @@ progress {
 .session:has(.explain) h2 {
   margin-bottom: 12px;
 }
+
+.day {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 22px 0;
+}
+.day button {
+  border-radius: 16px;
+  padding: 17px 4px;
+  background: #edf0e4;
+  border: 1px solid #d9dfce;
+}
+.day button:nth-child(2) {
+  background: #f4ecdc;
+  border-color: #e9ddc7;
+}
+.day button:last-child {
+  background: #e7edec;
+  border-color: #d6dfdf;
+}
+.day button:hover {
+  border-color: #729085;
+}
+.day b {
+  display: block;
+  font:
+    normal 22px Georgia,
+    serif;
+}
+.day small {
+  display: block;
+  margin-top: 6px;
+}
+.pageRef {
+  min-width: 4em;
+  color: #557365;
+  font-variant-numeric: tabular-nums;
+}
+.scale {
+  margin-top: 16px;
+}
+.scaleRow {
+  display: flex;
+  align-items: center;
+  flex-direction: row-reverse;
+  justify-content: space-between;
+  border: 0;
+  border-bottom: 1px solid var(--edge);
+  border-radius: 0;
+  width: 100%;
+  gap: 10px;
+  padding: 13px 5px;
+  text-align: left;
+}
+.scaleRow span {
+  color: var(--muted);
+  font-size: 14px;
+  text-align: right;
+  max-width: 52%;
+}
+.scaleRow:nth-last-child(-n + 3) {
+  background: #eff3ea;
+}
+.session select,
+.session textarea {
+  max-width: 450px;
+  display: block;
+  margin: auto;
+}
+.session .note {
+  text-align: left;
+  font-size: 14px;
+}
+.session details {
+  max-width: 450px;
+  margin: auto;
+}
+.session .note p {
+  margin: 4px 0;
+}
+@media (max-width: 805px) {
+  #top {
+    column-gap: 6px;
+  }
+  #top nav {
+    gap: 0;
+  }
+  #top .nav-link {
+    padding-inline: 10px;
+  }
+}
+@media (max-width: 690px) {
+  .day {
+    gap: 6px;
+    margin: 16px 0;
+  }
+  .day b {
+    font-size: 18px;
+  }
+  .day small {
+    font-size: 12px;
+  }
+  .day button {
+    padding: 13px 3px;
+  }
+  .nav-link {
+    font-size: 14px;
+  }
+  .cluster button {
+    padding-inline: 14px;
+  }
+}
+@media (max-width: 360px) {
+  #top .nav-link {
+    padding-inline: 6px;
+  }
+  .day b {
+    font-size: 16px;
+  }
+  .day small {
+    font-size: 11px;
+  }
+  .scaleRow span {
+    font-size: 13px;
+  }
+}
