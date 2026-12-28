@@ -228,7 +228,7 @@ with sync_playwright() as pw:
     assert p.locator(".row:visible").count() == 8
     assert not p.locator(".videoLibrary").evaluate("el=>el.open")
     text("Practise with Larry Crane")
-    assert p.locator(".videoLibrary .sourceLink:visible").count() == 7
+    assert p.locator(".videoLibrary .sourceLink:visible").count() == 10
     assert p.locator(".videoLibrary .community:visible").count() == 2
     assert p.evaluate("""()=>[...document.querySelectorAll('.videoLibrary a')].every(a=>
        ['www.youtube.com','www.bilibili.com'].includes(a.hostname) && a.protocol==='https:' &&
@@ -236,6 +236,22 @@ with sync_playwright() as pw:
     launch("listen&videos=larry")
     assert p.locator(".videoLibrary[open]").count() == 1
     assert p.evaluate("document.documentElement.scrollWidth<=innerWidth")
+    for guide, target, time in [
+        ("open-the-door", "BV1qC4B6rE5z/?t=80", "1:20"),
+        ("enter-cap", "BV1Tcaw6AEbr/?t=80", "1:20"),
+        ("release-from-cap", "BV1Tcaw6AEbr/?t=720", "12:00"),
+    ]:
+        url = "https://www.bilibili.com/video/" + target
+        launch("listen&videos=larry")
+        assert p.locator(f'.videoLibrary a[href="{url}"]:visible').count() == 1
+        launch("listen&guide=" + guide)
+        clip = p.locator(".relatedVideo a")
+        assert clip.get_attribute("href") == url
+        assert "Start at " + time in clip.inner_text()
+        assert "Bilibili community upload" in clip.inner_text()
+        assert p.evaluate("document.documentElement.scrollWidth<=innerWidth")
+        text("About this guide")
+        assert "youtube.com" in p.locator("details .sourceLink:visible").get_attribute("href")
     launch("listen&guide=overthinking")
     assert p.locator(".relatedVideo a").get_attribute("href").endswith("zvl3tAZ597w&t=3267s")
     text("Play")

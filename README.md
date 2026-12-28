@@ -14,7 +14,7 @@ Older links still work. For example, `?practice=deep` opens Library, `?practice=
 
 Larry Crane’s Change Your Life Telecourse Workbook and The Abundance Course are the primary references for the workbook exercises. Page numbers count the PDF cover. Prompts, examples, suggested paths and audio scripts are independent adaptations. Receiving money extends the money worksheets. The payment exercise adapts the Check Exercise. Sedona Method exercises are labelled separately.
 
-The optional **Practise with Larry Crane** section in Guided audio links to the Release Technique channel. Use `?practice=listen&videos=larry` to open the list directly. Two Bilibili links are labelled community uploads. Each audio player shows a related passage or video. The links describe related subject matter and do not imply that the app’s scripts are transcripts. The tabs open externally and pause active playback. No video player or tracking script is embedded.
+The optional **Practise with Larry Crane** section in Guided audio opens with timestamped Bilibili community uploads for Open the door, Enter CAP and Release from CAP. The same links appear in those players, with related Release Technique YouTube clips under **About this guide**. Use `?practice=listen&videos=larry` to open the list directly. Each audio player shows a related passage or video. The links describe related subject matter and do not imply that the app’s scripts are transcripts. The tabs open externally and pause active playback. No video player or tracking script is embedded.
 
 ## Privacy and sound
 

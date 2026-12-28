@@ -190,6 +190,21 @@ const relatedVideo = {
   morning: 'freedom',
   evening: 'frustration',
 };
+// These community uploads have bilingual captions. Start before the
+// relevant prompt so the listener can follow the setup.
+const guidedClips = {
+  'open-the-door': ['BV1qC4B6rE5z', 'Open the door', 80],
+  'enter-cap': ['BV1Tcaw6AEbr', 'Enter CAP', 80],
+  'release-from-cap': ['BV1Tcaw6AEbr', 'Release from CAP', 720],
+};
+function guidedLink(name) {
+  const [id, label, seconds] = guidedClips[name];
+  return clipLink(
+    'https://www.bilibili.com/video/' + id + '/?t=' + seconds,
+    label,
+    'Larry Crane · Start at ' + stamp(seconds) + '<br>Bilibili community upload',
+  );
+}
 function videoLink(key, standalone = false) {
   const [id, label, seconds, length, mirror] = craneVideos[key];
   const link = 'https://www.youtube.com/watch?v=' + id + (seconds ? '&amp;t=' + seconds + 's' : '');
@@ -199,6 +214,14 @@ function videoLink(key, standalone = false) {
         ? Math.floor(seconds / 3600) + ':' + stamp(seconds % 3600).padStart(5, '0')
         : stamp(seconds))
     : length;
+  return clipLink(
+    link,
+    label,
+    (standalone ? 'Larry Crane · ' : '') + 'YouTube · ' + time,
+    standalone ? null : mirror,
+  );
+}
+function clipLink(link, label, details, mirror) {
   const external = ' target="_blank" rel="noopener noreferrer"';
   const arrow =
     '<svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20"><path d="M4 16 16 4M5 4h11v11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -211,13 +234,11 @@ function videoLink(key, standalone = false) {
     '<span class="videoIcon" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 14 14"><path fill="currentColor" d="M3 1.5v11L12 7Z"/></svg></span><span><b>' +
     label +
     '</b><small>' +
-    (standalone ? 'Larry Crane · ' : '') +
-    'YouTube · ' +
-    time +
+    details +
     '</small></span>' +
     arrow +
     '</a>' +
-    (!standalone && mirror
+    (mirror
       ? '<a class="community" href="https://www.bilibili.com/video/' +
         mirror +
         '/"' +
@@ -237,7 +258,9 @@ function videoLibrary() {
     '<details class="videoLibrary"' +
     (expanded ? ' open' : '') +
     '><summary>Practise with Larry Crane</summary>' +
-    '<p>Watch Larry on the Release Technique YouTube channel. Some links start partway through a longer session.</p>' +
+    '<p>These links open at the exercise. If the video starts at the beginning, skip to the time shown.</p>' +
+    Object.keys(guidedClips).map(guidedLink).join('') +
+    '<p>More from the Release Technique YouTube channel</p>' +
     ['fear', 'approval', 'overthinking', 'freedom', 'wants', 'resistance', 'work']
       .map((key) => videoLink(key))
       .join('') +
@@ -334,7 +357,9 @@ function stopAudio() {
 const stamp = (sec) => Math.floor(sec / 60) + ':' + String(Math.floor(sec % 60)).padStart(2, '0');
 function audioView() {
   const [title, min, cues] = tracks[s.track];
-  const recording = './' + recordings[s.track][0] + '.m4a';
+  const name = recordings[s.track][0];
+  const recording = './' + name + '.m4a';
+  const youtube = videoLink(relatedVideo[name], true);
   return (
     '<section class="session player"><span class="eyebrow">' +
     min +
@@ -371,7 +396,7 @@ function audioView() {
     '" target="_blank" rel="noopener">Open audio directly ↗</a></div>' +
     '<small>Keep this screen open during the guide.</small>' +
     '<div class="relatedVideo"><span class="eyebrow">Related practice</span>' +
-    videoLink(relatedVideo[recordings[s.track][0]], true) +
+    (guidedClips[name] ? guidedLink(name) : youtube) +
     '</div>' +
     group(
       'About this guide',
@@ -380,7 +405,9 @@ function audioView() {
         [null, ['T', '19'], null, null, ['T', '6, 19'], ['T', '58–61'], ['A', '99'], ['A', '99, 101']][
           s.track
         ],
-      ) + '<p>Allowing’s English script, read by a generated voice.</p>',
+      ) +
+        '<p>Allowing’s English script, read by a generated voice.</p>' +
+        (guidedClips[name] ? youtube : ''),
     ) +
     '</section>'
   );
