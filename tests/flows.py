@@ -226,6 +226,28 @@ with sync_playwright() as pw:
     assert p.locator(".row:visible").count() == 4
     text("More guided practices")
     assert p.locator(".row:visible").count() == 8
+    assert not p.locator(".videoLibrary").evaluate("el=>el.open")
+    text("Practise with Larry Crane")
+    assert p.locator(".videoLibrary .sourceLink:visible").count() == 7
+    assert p.locator(".videoLibrary .community:visible").count() == 2
+    assert p.evaluate("""()=>[...document.querySelectorAll('.videoLibrary a')].every(a=>
+       ['www.youtube.com','www.bilibili.com'].includes(a.hostname) && a.protocol==='https:' &&
+       a.target==='_blank' && a.relList.contains('noreferrer'))""")
+    launch("listen&videos=larry")
+    assert p.locator(".videoLibrary[open]").count() == 1
+    assert p.evaluate("document.documentElement.scrollWidth<=innerWidth")
+    launch("listen&guide=overthinking")
+    assert p.locator(".relatedVideo a").get_attribute("href").endswith("zvl3tAZ597w&t=3267s")
+    text("Play")
+    p.wait_for_function("media?.currentTime > .2")
+    # Exercise the video handler without contacting YouTube.
+    p.evaluate("""document.querySelector('.sourceLink').addEventListener('click', e=>e.preventDefault())""")
+    tap(".sourceLink")
+    assert p.evaluate("!playTimer && elapsed > 0 && document.querySelector('audio').paused")
+    text("Resume")
+    p.wait_for_function("media?.currentTime > elapsed + .1")
+    text("Pause")
+    print("Original video links, deep link, pause and resume OK")
     launch("learn")
     p.evaluate("localStorage.clear()")
     print("Content and routes", p.evaluate("""()=>{
@@ -333,6 +355,9 @@ with sync_playwright() as pw:
         path("audio")
         assert p.evaluate("s.track") == track
         assert p.locator("#narration").get_attribute("src") == "./" + name + ".m4a"
+        assert p.locator(".relatedVideo .sourceLink").count() == 1
+        assert "Larry Crane" in p.locator(".relatedVideo").inner_text()
+        assert "undefined" not in p.locator(".relatedVideo a").get_attribute("href")
         assert p.locator("#voice").is_checked()
         assert p.evaluate("""()=>{
           const times=recordings[s.track][1], [,min,cues]=tracks[s.track]

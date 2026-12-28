@@ -164,6 +164,93 @@ const tracks = [
     ],
   ],
 ];
+// Original videos on Release Technique's channel. Times point to related
+// passages, not the sources of the independently written Allowing scripts.
+const craneVideos = {
+  fear: ['0pRyJddu-_M', 'Letting go of fear', 0, '2 min 45 sec'],
+  passing: ['Qm7vKnYo77s', 'Letting fear pass through', 330],
+  frustration: ['Qm7vKnYo77s', 'Working with frustration', 478],
+  overthinking: ['zvl3tAZ597w', 'The urge to figure things out', 3267],
+  cap: ['zvl3tAZ597w', 'Releasing again after a shift', 3732],
+  attachment: ['zvl3tAZ597w', 'Letting go of attachment', 1369],
+  approval: ['1A6TGV2ytJg', 'Giving yourself approval', 0, 'Full session', 'BV1Js1EYBEAw'],
+  freedom: ['kfm1FNSRdHU', 'Choosing freedom', 0, '36 min 58 sec', 'BV1E41EYTEGY'],
+  resolve: ['kfm1FNSRdHU', 'Feeling bigger than the problem', 52],
+  wants: ['kfm1FNSRdHU', 'Recognising the three wants', 1119],
+  work: ['XJ1hP2ucO8k', 'Releasing feelings about work', 0, 'Work exercise'],
+  resistance: ['iicbY0--C2A', 'Letting go of resistance', 0, 'Demonstration'],
+};
+const relatedVideo = {
+  'open-the-door': 'passing',
+  overthinking: 'overthinking',
+  'enter-cap': 'resolve',
+  'release-from-cap': 'cap',
+  'self-approval': 'approval',
+  goal: 'attachment',
+  morning: 'freedom',
+  evening: 'frustration',
+};
+function videoLink(key, standalone = false) {
+  const [id, label, seconds, length, mirror] = craneVideos[key];
+  const link = 'https://www.youtube.com/watch?v=' + id + (seconds ? '&amp;t=' + seconds + 's' : '');
+  const time = seconds
+    ? 'Starts at ' +
+      (seconds >= 3600
+        ? Math.floor(seconds / 3600) + ':' + stamp(seconds % 3600).padStart(5, '0')
+        : stamp(seconds))
+    : length;
+  const external = ' target="_blank" rel="noopener noreferrer"';
+  const arrow =
+    '<svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20"><path d="M4 16 16 4M5 4h11v11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  return (
+    '<div class="craneClip"><a class="sourceLink" href="' +
+    link +
+    '"' +
+    external +
+    '>' +
+    '<span class="videoIcon" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 14 14"><path fill="currentColor" d="M3 1.5v11L12 7Z"/></svg></span><span><b>' +
+    label +
+    '</b><small>' +
+    (standalone ? 'Larry Crane · ' : '') +
+    'YouTube · ' +
+    time +
+    '</small></span>' +
+    arrow +
+    '</a>' +
+    (!standalone && mirror
+      ? '<a class="community" href="https://www.bilibili.com/video/' +
+        mirror +
+        '/"' +
+        external +
+        ' aria-label="Bilibili community upload of ' +
+        label +
+        '">Bilibili · community upload ' +
+        arrow +
+        '</a>'
+      : '') +
+    '</div>'
+  );
+}
+function videoLibrary() {
+  const expanded = new URLSearchParams(location.search).get('videos') === 'larry';
+  return (
+    '<details class="videoLibrary"' +
+    (expanded ? ' open' : '') +
+    '><summary>Practise with Larry Crane</summary>' +
+    '<p>Watch Larry on the Release Technique YouTube channel. Some links start partway through a longer session.</p>' +
+    ['fear', 'approval', 'overthinking', 'freedom', 'wants', 'resistance', 'work']
+      .map((key) => videoLink(key))
+      .join('') +
+    '</details>'
+  );
+}
+// Keep the user’s place when another tab or app opens.
+function pauseForVideo(event) {
+  if (playTimer !== null && event.target.closest('.craneClip a')) pauseGuide();
+}
+document.addEventListener('click', pauseForVideo);
+document.addEventListener('auxclick', pauseForVideo);
+
 function audioList() {
   const main = [
     [0, 'Open the door'],
@@ -176,10 +263,8 @@ function audioList() {
       start('audio', { track }),
     );
   return (
-    intro(
-      'Guided audio',
-      'Listen to a guide or switch off narration to follow the prompts in silence.',
-    ) +
+    intro('Guided audio', 'Choose a recording by Allowing or watch Larry Crane lead a practice.') +
+    videoLibrary() +
     '<div class="rows">' +
     main.map(show).join('') +
     '</div>' +
@@ -253,7 +338,7 @@ function audioView() {
   return (
     '<section class="session player"><span class="eyebrow">' +
     min +
-    ' min · Recorded guide</span><h2>' +
+    ' min · Allowing audio</span><h2>' +
     t(title) +
     '</h2>' +
     (s.track === 0 ? illustration('door') : '<div class="orb" aria-hidden="true"></div>') +
@@ -285,6 +370,9 @@ function audioView() {
     recording +
     '" target="_blank" rel="noopener">Open audio directly ↗</a></div>' +
     '<small>Keep this screen open during the guide.</small>' +
+    '<div class="relatedVideo"><span class="eyebrow">Related practice</span>' +
+    videoLink(relatedVideo[recordings[s.track][0]], true) +
+    '</div>' +
     group(
       'About this guide',
       credit(

@@ -1064,3 +1064,82 @@ body:has(dialog[open]) {
     font-size: 12px;
   }
 }
+.videoLibrary {
+  background: #e9eddf;
+  border: none;
+  border-radius: 18px;
+  padding: 0 18px;
+  margin: 0 0 18px;
+}
+.videoLibrary summary {
+  font-weight: 600;
+  font-size: 16px;
+  padding: 16px 0;
+}
+.videoLibrary p {
+  font-size: 14px;
+  margin: 0 0 14px;
+}
+.craneClip {
+  border-top: 1px solid #cbd3c3;
+  text-align: left;
+}
+.sourceLink {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+  padding: 14px 0;
+  color: var(--ink);
+}
+.sourceLink:hover b {
+  text-decoration: underline;
+}
+.sourceLink b {
+  font-weight: 550;
+  display: block;
+  font-size: 15px;
+  line-height: 1.35;
+}
+.sourceLink small {
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.4;
+  display: block;
+  margin: 4px 0 0;
+  color: #4a6256;
+}
+.sourceLink > svg {
+  flex-shrink: 0;
+  margin-left: auto;
+}
+.videoIcon {
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  background: var(--paper);
+  color: #365f56;
+  border-radius: 50%;
+  min-width: 33px;
+  height: 33px;
+}
+.community {
+  gap: 6px;
+  display: inline-flex;
+  align-items: center;
+  margin: -11px 0 4px 45px;
+  min-height: 42px;
+  font-size: 13px;
+}
+.relatedVideo {
+  border-block: 1px solid var(--edge);
+  margin-top: 21px;
+  padding-top: 16px;
+  text-align: left;
+}
+.relatedVideo .craneClip {
+  border: 0;
+}
+.relatedVideo .videoIcon {
+  background: #e9eddf;
+}
